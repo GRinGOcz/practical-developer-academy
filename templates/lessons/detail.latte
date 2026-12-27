@@ -1,24 +1,122 @@
 {layout '../layouts/main.latte'}
 {block title}{$lesson['number']} {$lesson['title']}{/block}
 {block content}
-<p class="context">{$lesson['group_title']} · lekce {$lesson['number']}</p>
+<p class="context">{$lesson['group_title']} · lekce {$lesson['number']} · asi {$content->estimatedMinutes} minut</p>
 <h1>{$lesson['title']}</h1>
-<p>{include '../components/status.latte', status: $lesson['status']}</p>
+<p>
+    {include '../components/progress.latte', state: $progress['state']}
+    {if $outdated}<span class="status">Obsah se změnil, ověřte znovu</span>{/if}
+</p>
 
-{if $lesson['status'] === 'planned'}
-    <p class="notice">Tato lekce je zatím jen v osnově. Výklad, zadání ani testy ještě neexistují.</p>
-{else}
-    <p class="notice">Obsah lekce je v katalogu připravený, tato verze aplikace ho ale ještě neumí zobrazit.</p>
+<p n:if="$notice" class="notice" role="status">{$notice}</p>
+
+<nav class="tabs" aria-label="Části lekce">
+    <a n:foreach="$tabs as $key => $label" href="?tab={$key}" aria-current={$key === $tab ? 'page' : null}>{$label}</a>
+</nav>
+
+{if isset($html)}
+    <nav n:if="count($headings) > 1" class="toc" aria-label="Obsah">
+        <ul>
+            <li n:foreach="$headings as $heading"><a href="#{$heading['id']}">{$heading['text']}</a></li>
+        </ul>
+    </nav>
+    <div class="lesson-content">{$html}</div>
 {/if}
 
-<h2>Plánovaný výsledek</h2>
-<p>{$lesson['summary']}</p>
+{if $tab === 'theory'}
+    <form method="post" action="{$action}/reading">
+        <input type="hidden" name="token" value="{$token}">
+        <p><button class="primary">{$progress['reading_version'] === $content->contentVersion ? 'Přečteno ✓' : 'Mám přečteno'}</button></p>
+    </form>
+    <p>
+        <button type="button" class="copy-lesson" data-source="{$action}/markdown" hidden>Kopírovat celou lekci</button>
+        <a href="{$action}/markdown">Celá lekce jako text</a>
+    </p>
+{elseif $tab === 'assignment' && $content->starterDir !== null}
+    <h2>Pracovní složka</h2>
+    {if $workspacePath === null}
+        <p>Vytvořím ji ze startovacích souborů. Existující soubory se nikdy nepřepisují.</p>
+        <form method="post" action="{$action}/workspace">
+            <input type="hidden" name="token" value="{$token}">
+            <button class="primary">Začít lekci a připravit složku</button>
+        </form>
+    {else}
+        <p>Otevřete ji ve svém editoru. Upravujte soubor <code>{$content->entrypoint}</code>.</p>
+        <pre><code class="language-plaintext">{$workspacePath}</code></pre>
+        <p>Ve VS Code z terminálu:</p>
+        <pre><code class="language-sh">code "{$workspacePath}"</code></pre>
+        <form method="post" action="{$action}/workspace">
+            <input type="hidden" name="token" value="{$token}">
+            <p><button>Obnovit složku, pokud jsem ji smazal(a)</button></p>
+        </form>
+        <form method="post" action="{$action}/workspace-copy">
+            <input type="hidden" name="token" value="{$token}">
+            <p><button>Vytvořit další čistou kopii</button></p>
+        </form>
+    {/if}
+{elseif $tab === 'hints'}
+    <p>Nápovědy se odkrývají postupně. Zkuste to nejdřív bez nich.</p>
+    <div n:foreach="$hints as $hint" class="lesson-content">{$hint}</div>
+    <form n:if="$hasMoreHints" method="post" action="{$action}/hint">
+        <input type="hidden" name="token" value="{$token}">
+        <button class="primary">Zobrazit další nápovědu</button>
+    </form>
+{elseif $tab === 'quiz'}
+    <p n:if="$attempt" class="notice">Poslední pokus: {$attempt['score']} z {$attempt['max_score']} správně.</p>
+    <form method="post" action="{$action}/quiz">
+        <input type="hidden" name="token" value="{$token}">
+        <fieldset n:foreach="$content->questions as $question">
+            <legend>{$question['question']}</legend>
+            {var $chosen = $attempt['answers'][$question['id']] ?? []}
+            <label n:foreach="$question['options'] as $option" class="option">
+                <input type="{$question['type'] === 'single' ? 'radio' : 'checkbox'}"
+                    name="answers[{$question['id']}][]" value="{$option['id']}"
+                    checked={in_array($option['id'], $chosen, true)}>
+                <span>{$option['text']}</span>
+            </label>
+            {if $attempt}
+                {var $right = count($chosen) === count($question['correct']) && !array_diff($chosen, $question['correct'])}
+                <p class="verdict {$right ? 'right' : 'wrong'}">
+                    <strong>{$right ? 'Správně.' : 'Zatím ne.'}</strong>
+                    {if $right}{$question['explanation']}{else}Projděte znovu výklad a zkuste to.{/if}
+                </p>
+            {/if}
+        </fieldset>
+        <button class="primary">Vyhodnotit</button>
+    </form>
+{elseif $tab === 'completion'}
+    <h2>Kontrolní seznam</h2>
+    <p>Automatická kontrola kódu zatím není, body potvrzujete sami.</p>
+    <form method="post" action="{$action}/checklist">
+        <input type="hidden" name="token" value="{$token}">
+        <label n:foreach="$content->checklist as $item" class="option">
+            <input type="checkbox" name="items[]" value="{$item['id']}" checked={in_array($item['id'], $checked, true)}>
+            <span>{$item['label']}{if !$item['required']} (nepovinné){/if}</span>
+        </label>
+        <p><button>Uložit seznam</button></p>
+    </form>
+
+    <h2>Co je potřeba k dokončení</h2>
+    <ul>
+        <li n:foreach="$requirements as $requirement">{$requirement['met'] ? '✓ Splněno:' : '✗ Chybí:'} {$requirement['label']}</li>
+    </ul>
+    <form method="post" action="{$action}/complete">
+        <input type="hidden" name="token" value="{$token}">
+        <p><button class="primary">Dokončit lekci</button></p>
+    </form>
+    <form n:if="$progress['state'] !== 'completed' && $progress['state'] !== 'skipped'" method="post" action="{$action}/skip">
+        <input type="hidden" name="token" value="{$token}">
+        <p><button>Tohle už umím, přeskočit</button></p>
+    </form>
+
+    <div class="lesson-content">{$summary}</div>
+{/if}
 
 {if $prerequisites !== []}
     <h2>Doporučené předpoklady</h2>
     <ul>
         <li n:foreach="$prerequisites as $item">
-            <a href="/courses/{$course['id']}/lessons/{$item['id']}">{$item['number']} {$item['title']}</a>
+            <a href="/courses/{$courseId}/lessons/{$item['id']}">{$item['number']} {$item['title']}</a>
         </li>
     </ul>
 {/if}

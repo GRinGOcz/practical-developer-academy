@@ -4,15 +4,17 @@ Lokální offline výuka webového vývoje. *Learn by building.*
 
 ## Stav
 
-Hotový je **základ aplikace (fáze 1)**: přehled, osnova 200 lekcí, databáze, kontrola manifestů a spuštění
-v Dockeru. **Žádná lekce zatím nemá obsah** a automatická kontrola řešení (runner) neexistuje.
+Hotový je **základ aplikace a studijní průchod (fáze 1 a 2)**: osnova 200 lekcí a jedna pilotní lekce
+(001) s výkladem, ukázkami, zadáním, nápovědami, otázkami, kontrolním seznamem, pokrokem a pracovní
+složkou. Ostatní lekce jsou zatím jen v osnově. **Automatická kontrola řešení (runner) neexistuje**,
+splnění zadání potvrzuje student sám.
 
 | Ověřeno | Neověřeno |
 |---|---|
 | Linux (CachyOS, x86-64): instalace, start, stop, aktualizace, odinstalace | Windows, macOS, ARM64 |
-| Testy na PHP 8.4 a 8.5, UI v Chromiu (desktop, 360 px, světlý i tmavý režim) | ostatní prohlížeče, ostatní distribuce |
+| Celý průchod pilotní lekcí v Chromiu (desktop, 360 px, světlý i tmavý režim) | ostatní prohlížeče, ostatní distribuce, rootless Docker |
 
-CI konfigurace je v `.github/workflows/ci.yml`, ale ještě nikdy neběžela. Windows EXE instalátor chybí.
+CI konfigurace je v `.github/workflows/ci.yml`; výsledky jsou na GitHubu v záložce Actions. Windows EXE instalátor chybí.
 
 ## Instalace
 
@@ -44,6 +46,12 @@ a zapíše ho do `.env`.
 Zavření prohlížeče aplikaci nezastaví. Po restartu počítače se spustí znovu, pokud se spouští Docker a
 aplikaci jste nezastavili příkazem `stop`.
 
+## Pracovní složka
+
+Tvůj kód je v adresáři `workspace/` (cesta je v `.env` jako `PDA_WORKSPACE_DIR`). Lekce ho vytvoří ze
+starteru a existující soubory nikdy nepřepíše. Odinstalace ho nemaže, ani s `--delete-data`. Zálohuj si
+ho jako běžnou složku, v Gitu akademie není.
+
 ## Data a zálohy
 
 Pokrok je v Docker volume `pda_data`. Před migrací databáze se uvnitř volume uloží záloha do
@@ -74,11 +82,13 @@ php -S 127.0.0.1:8080 -t public public/index.php
 Po změně obsahu nebo kódu v Dockeru spusťte `php bin/pda update`.
 
 Konfigurace přes proměnné prostředí: `PDA_APP_ENV` (`production`/`development`), `PDA_STORAGE_DIR`,
-`PDA_DB_PATH`, `PDA_CACHE_DIR`, `PDA_LOG_PATH`, `PDA_TIMEZONE`; pro Compose `PDA_PORT` v `.env`.
+`PDA_DB_PATH`, `PDA_CACHE_DIR`, `PDA_LOG_PATH`, `PDA_TIMEZONE`, `PDA_WORKSPACE_DIR`; pro Compose v `.env`
+`PDA_PORT`, `PDA_WORKSPACE_DIR`, `PDA_UID` a `PDA_GID` (doplní je instalátor).
 
 ### Přidání lekce do katalogu
 
 Osnova je v `courses/web-development/course.json`. Lekce se stavem `ready` musí mít `path` k adresáři
-s `lesson.json` a soubory `theory`, `examples`, `assignment`, `hints`, `summary`
-(přesná pravidla kontroluje `app/Learning/CourseLoader.php`; sekce `runner` navíc vyžaduje
-`testSuiteVersion`). Zobrazení obsahu lekce přijde ve fázi 2.
+s `lesson.json`, soubory `theory`, `examples`, `assignment`, `hints` (alespoň dva nadpisy `##`),
+`summary`, podle pravidel dokončení i `quiz`, `checklist` a `starter/`. Vzorem je lekce
+`fundamentals/01-php-basics/web-001`, pravidla vynucuje `app/Learning/LessonReader.php`. Ukázka `php`
+následovaná blokem `output` se v testech spustí a výstup se porovná.

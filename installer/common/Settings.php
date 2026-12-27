@@ -31,11 +31,38 @@ final readonly class Settings
 
     public function savePort(int $port): void
     {
+        $this->append('PDA_PORT', (string) $port);
+    }
+
+    public function has(string $key): bool
+    {
+        return $this->value($key) !== null;
+    }
+
+    public function value(string $key): ?string
+    {
+        $contents = is_file($this->path) ? (string) file_get_contents($this->path) : '';
+        if (preg_match('/^' . preg_quote($key, '/') . "=(?:'([^'\r\n]*)'|([^\r\n]*))\r?$/m", $contents, $m) !== 1) {
+            return null;
+        }
+
+        return $m[2] ?? $m[1];
+    }
+
+    /** Adds a new line. Single quotes keep spaces, "#" and "$" in paths literal. */
+    public function append(string $key, string $value): void
+    {
+        if (preg_match('/[\'\r\n]/', $value) === 1) {
+            throw new RuntimeException("Hodnotu $key nelze zapsat do .env: obsahuje apostrof nebo nový řádek.");
+        }
+        if (preg_match('/^[A-Za-z0-9]*$/D', $value) !== 1) {
+            $value = "'$value'";
+        }
         $contents = is_file($this->path) ? (string) file_get_contents($this->path) : '';
         if ($contents !== '' && !str_ends_with($contents, "\n")) {
             $contents .= "\n";
         }
-        if (file_put_contents($this->path, $contents . "PDA_PORT=$port\n") === false) {
+        if (file_put_contents($this->path, $contents . "$key=$value\n") === false) {
             throw new RuntimeException('Nelze zapsat soubor .env. Zkontrolujte oprávnění k adresáři aplikace.');
         }
     }

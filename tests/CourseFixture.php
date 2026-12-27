@@ -32,10 +32,14 @@ trait CourseFixture
         $files = [];
         foreach (['theory', 'examples', 'assignment', 'hints', 'summary'] as $name) {
             $files[$name] = "$name.md";
-            $this->writeFile("basics/demo-001/$name.md", "# $name\n");
+            $text = $name === 'hints' ? "## Směr\nA\n\n## Postup\nB\n" : "## $name\n";
+            $this->writeFile("basics/demo-001/$name.md", $text);
         }
         $this->writeFile('basics/demo-001/lesson.json', (string) json_encode(array_merge(
-            ['schemaVersion' => 1, 'id' => 'demo-001', 'contentVersion' => 3, 'files' => $files],
+            [
+                'schemaVersion' => 1, 'id' => 'demo-001', 'contentVersion' => 3, 'estimatedMinutes' => 30,
+                'files' => $files, 'completion' => ['requireReading' => true],
+            ],
             $manifest,
         )));
     }

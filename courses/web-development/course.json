@@ -3,7 +3,7 @@
   "id": "web-development",
   "title": "Vývoj webových aplikací",
   "language": "cs",
-  "version": 1,
+  "version": 2,
   "groups": [
     {"id": "00-setup", "stage": "setup", "title": "Vlastní vývojové prostředí a PHP server"},
     {"id": "01-php-basics", "stage": "study", "title": "Základy PHP v praxi"},
@@ -36,7 +36,7 @@
     {"id": "setup-008", "number": "00.08", "order": 8, "groupId": "00-setup", "title": "php.ini, CLI a serverový config, virtual hosts/server blocks, lokální domény a hosts soubor, public/ root, environment, lokální HTTPS jako pokročilá volba", "summary": "Zprovoznit dva fiktivní lokální weby; konfiguraci zálohovat, ověřit syntaxi před reloadem a nepřepisovat cizí záznamy.", "status": "planned", "prerequisites": []},
     {"id": "setup-009", "number": "00.09", "order": 9, "groupId": "00-setup", "title": "Logy, obsazený port, oprávnění, chyby 403/404/500/502, chybějící rozšíření, bezpečné nastavení", "summary": "Najít a opravit úmyslně připravenou chybu v izolovaném cvičném prostředí; žádné vypínání firewallu nebo plošné chmod 777.", "status": "planned", "prerequisites": []},
     {"id": "setup-010", "number": "00.10", "order": 10, "groupId": "00-setup", "title": "Závěrečný projekt – vlastní domácí vývojový server s PHP a DB, start/stop, dokumentace, záloha a obnova", "summary": "Založit jednoduchou firemní vizitku ze starteru, ověřit HTTP, PHP a DB, zdokumentovat konfiguraci, restartovat a obnovit zkušební data.", "status": "planned", "prerequisites": []},
-    {"id": "web-001", "number": "001", "order": 11, "groupId": "01-php-basics", "title": "Jak funguje PHP, klient a server v základní podobě, PHP tagy, echo, proměnná, komentář, soubor", "summary": "Firemní vizitka – dynamický název, adresa firmy a text v HTML; spustit lokálně a zkontrolovat HTML. U dynamického textu naučit základ escapování.", "status": "planned", "prerequisites": []},
+    {"id": "web-001", "number": "001", "order": 11, "groupId": "01-php-basics", "title": "Jak funguje PHP: první dynamická vizitka", "summary": "Firemní vizitka – dynamický název, adresa firmy a text v HTML; spustit lokálně a zkontrolovat HTML. U dynamického textu naučit základ escapování.", "status": "ready", "path": "fundamentals/01-php-basics/web-001", "prerequisites": []},
     {"id": "web-002", "number": "002", "order": 12, "groupId": "01-php-basics", "title": "Datové typy string/int/float/bool/null, operátory, přiřazení, převody, zaokrouhlení", "summary": "Ceník služeb v haléřích, fiktivní sazba a cena za počet kusů; jasný výstup a hraniční množství.", "status": "planned", "prerequisites": []},
     {"id": "web-003", "number": "003", "order": 13, "groupId": "01-php-basics", "title": "Podmínky if/elseif/else, striktní porovnání, logické operátory", "summary": "Autoservis – klasifikace servisní poptávky podle kilometrů a závady; rozhodování s prioritou a mezní hodnotou.", "status": "planned", "prerequisites": []},
     {"id": "web-004", "number": "004", "order": 14, "groupId": "01-php-basics", "title": "Cykly for/while/foreach, index, postupná změna, nekonečné cykly", "summary": "Vygenerovat opakující se předem definované řádky v HTML seznamu otevírací doby; jednoduchý seznam v příkladu vysvětlit před foreach.", "status": "planned", "prerequisites": []},

@@ -9,6 +9,7 @@ use Pda\Http\Response;
 use Pda\Http\View;
 use Pda\Learning\LessonCatalog;
 use Pda\Progress\ProgressRepository;
+use Pda\Progress\StudyRepository;
 
 final readonly class PageController
 {
@@ -18,6 +19,7 @@ final readonly class PageController
     public function __construct(
         private LessonCatalog $catalog,
         private ProgressRepository $progress,
+        private StudyRepository $study,
         private View $view,
     ) {
     }
@@ -25,8 +27,10 @@ final readonly class PageController
     public function dashboard(): Response
     {
         $course = $this->requireCourse(self::MAIN_COURSE);
+        $last = $this->study->lastOpened();
 
         return $this->view->render('dashboard.latte', [
+            'continue' => $last === null ? null : $this->catalog->lesson($last['course_id'], $last['lesson_id']),
             'active' => 'dashboard',
             'course' => $course,
             'counts' => $this->catalog->counts($course['id']),
@@ -59,23 +63,6 @@ final readonly class PageController
         return $this->groupList('projects', self::MAIN_COURSE, ['projects'], 'Velké projekty');
     }
 
-    public function lesson(string $courseId, string $lessonId): Response
-    {
-        $course = $this->requireCourse($courseId);
-        $lesson = $this->catalog->lesson($course['id'], $lessonId) ?? throw new HttpError(404);
-
-        return $this->view->render('lessons/detail.latte', [
-            'active' => match ($lesson['stage']) {
-                'assignments' => 'assignments',
-                'projects' => 'projects',
-                default => 'study',
-            },
-            'course' => $course,
-            'lesson' => $lesson,
-            'prerequisites' => $this->catalog->prerequisites($course['id'], $lesson['id']),
-        ]);
-    }
-
     /** @param list<string> $stages */
     private function groupList(string $active, string $courseId, array $stages, string $title): Response
     {
@@ -86,6 +73,7 @@ final readonly class PageController
             'course' => $course,
             'title' => $title,
             'groups' => $this->catalog->groups($course['id'], $stages),
+            'states' => $this->progress->states($course['id']),
         ]);
     }
 

@@ -10,7 +10,10 @@
         <li n:foreach="$group['lessons'] as $lesson">
             <span class="lesson-number">{$lesson['number']}</span>
             <a href="/courses/{$course['id']}/lessons/{$lesson['id']}">{$lesson['title']}</a>
-            {include '../components/status.latte', status: $lesson['status']}
+            <span class="badges">
+                {include '../components/status.latte', status: $lesson['status']}
+                {include '../components/progress.latte', state: $states[$lesson['id']] ?? 'not_started'}
+            </span>
         </li>
     </ol>
 </details>

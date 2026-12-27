@@ -44,12 +44,13 @@ final class HttpTest extends TestCase
     /** @return iterable<string, array{string, string}> */
     public static function pages(): iterable
     {
-        yield 'dashboard' => ['/', 'Zatím není připravena žádná lekce'];
+        yield 'dashboard' => ['/', 'Připravené lekce'];
         yield 'courses' => ['/courses', 'Vývoj webových aplikací'];
         yield 'course' => ['/courses/web-development', 'Základy PHP v praxi'];
-        yield 'planned lesson' => ['/courses/web-development/lessons/web-001', 'zatím jen v osnově'];
+        yield 'planned lesson' => ['/courses/web-development/lessons/web-002', 'zatím jen v osnově'];
         yield 'assignments' => ['/assignments', 'Fotografka'];
         yield 'projects' => ['/projects', 'E-shop'];
+        yield 'ready lesson' => ['/courses/web-development/lessons/web-001', 'K čemu PHP je'];
         yield 'health' => ['/health', 'ok'];
     }
 

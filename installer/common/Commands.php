@@ -19,6 +19,7 @@ final readonly class Commands
     public function install(): void
     {
         $this->requirePrerequisites();
+        $this->prepareHost();
         $port = $this->choosePort();
 
         $this->say('Připravuji aplikaci. Poprvé je potřeba internet (stahují se obrazy a knihovny).');
@@ -34,6 +35,7 @@ final readonly class Commands
     public function update(): void
     {
         $this->requirePrerequisites();
+        $this->prepareHost();
         $port = $this->choosePort();
         $this->compose(['build'], 'Sestavení selhalo, dosavadní verze zůstala beze změny.');
         $this->up($port);
@@ -43,6 +45,7 @@ final readonly class Commands
     public function start(): void
     {
         $this->requirePrerequisites();
+        $this->prepareHost();
         $port = $this->choosePort();
         $this->up($port);
         $this->say("Akademie běží na http://127.0.0.1:$port");
@@ -103,6 +106,38 @@ final readonly class Commands
         }
     }
 
+    /** The workspace folder on this computer and the user the container has to run as. */
+    private function prepareHost(): void
+    {
+        $workspace = $this->settings->value('PDA_WORKSPACE_DIR');
+        $directory = $workspace ?? $this->system->rootDir . '/workspace';
+        if (!is_dir($directory) && !@mkdir($directory, 0o755, true) && !is_dir($directory)) {
+            throw new RuntimeException("Nelze vytvořit pracovní složku $directory.");
+        }
+        if ($workspace === null) {
+            $this->settings->append('PDA_WORKSPACE_DIR', $directory);
+        }
+
+        // Docker Desktop on Windows maps file ownership by itself.
+        if (PHP_OS_FAMILY === 'Windows' || $this->settings->has('PDA_UID')) {
+            return;
+        }
+        [, $security] = $this->system->capture(['docker', 'info', '--format', '{{.SecurityOptions}}']);
+        [$userCode, $user] = $this->system->capture(['id', '-u']);
+        [$groupCode, $group] = $this->system->capture(['id', '-g']);
+        if ($userCode !== 0 || $groupCode !== 0 || !ctype_digit($user) || !ctype_digit($group)) {
+            throw new RuntimeException('Nepodařilo se zjistit číslo vašeho uživatele.');
+        }
+        // In rootless Docker the container's root is the current user.
+        if (str_contains($security, 'rootless')) {
+            [$user, $group] = ['0', '0'];
+        } elseif ($user === '0') {
+            throw new RuntimeException('Nespouštějte instalaci přes sudo ani jako root, soubory by nepatřily vám.');
+        }
+        $this->settings->append('PDA_UID', $user);
+        $this->settings->append('PDA_GID', $group);
+    }
+
     /** Keeps the configured port; on first run picks a free one. */
     private function choosePort(): int
     {
@@ -114,6 +149,13 @@ final readonly class Commands
                 );
             }
             return $configured;
+        }
+
+        // Our own container may already be running without a saved port.
+        [$code, $published] = $this->system->capture(['docker', 'compose', 'port', 'app', '8080']);
+        if ($code === 0 && preg_match('/^127\.0\.0\.1:([1-9]\d{3,4})$/D', $published, $match) === 1) {
+            $this->settings->savePort((int) $match[1]);
+            return (int) $match[1];
         }
 
         for ($port = Settings::DEFAULT_PORT; $port < Settings::DEFAULT_PORT + 50; $port++) {

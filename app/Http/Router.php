@@ -6,17 +6,31 @@ namespace Pda\Http;
 
 use Closure;
 
-/** Maps "METHOD /path/{slug}" to a handler. Placeholders only ever match slugs. */
+/**
+ * Maps "METHOD /path/{slug}" to a handler. Placeholders only ever match slugs.
+ *
+ * @phpstan-type Handler Closure(array<string, string>, Request): Response
+ */
 final class Router
 {
-    /** @var list<array{string, string, Closure(array<string, string>): Response}> */
+    /** @var list<array{string, string, Handler}> */
     private array $routes = [];
 
-    /** @param Closure(array<string, string>): Response $handler */
+    /** @param Closure(Request): void $guard runs before every state-changing handler */
+    public function __construct(private readonly Closure $guard)
+    {
+    }
+
+    /** @param Handler $handler */
     public function get(string $path, Closure $handler): void
     {
-        $pattern = preg_replace('/\\\\\{([a-zA-Z]+)\\\\\}/', '(?<$1>[a-z0-9-]+)', preg_quote($path, '#'));
-        $this->routes[] = ['GET', "#^$pattern$#D", $handler];
+        $this->add('GET', $path, $handler);
+    }
+
+    /** @param Handler $handler */
+    public function post(string $path, Closure $handler): void
+    {
+        $this->add('POST', $path, $handler);
     }
 
     public function dispatch(Request $request): Response
@@ -31,8 +45,11 @@ final class Router
                 $allowed[] = $routeMethod;
                 continue;
             }
+            if ($method !== 'GET') {
+                ($this->guard)($request);
+            }
 
-            return $handler(array_filter($matches, is_string(...), ARRAY_FILTER_USE_KEY));
+            return $handler(array_filter($matches, is_string(...), ARRAY_FILTER_USE_KEY), $request);
         }
 
         if ($allowed !== []) {
@@ -40,5 +57,12 @@ final class Router
         }
 
         throw new HttpError(404);
+    }
+
+    /** @param Handler $handler */
+    private function add(string $method, string $path, Closure $handler): void
+    {
+        $pattern = preg_replace('/\\\\\{([a-zA-Z]+)\\\\\}/', '(?<$1>[a-z0-9-]+)', preg_quote($path, '#'));
+        $this->routes[] = [$method, "#^$pattern$#D", $handler];
     }
 }

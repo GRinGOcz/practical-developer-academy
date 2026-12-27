@@ -21,7 +21,7 @@ ini_set('display_errors', '0');
 
 try {
     $config = require dirname(__DIR__) . '/config/app.php';
-    $request = Request::fromServer($_SERVER);
+    $request = Request::fromServer($_SERVER, $_GET, $_POST);
     Application::kernel($config)->handle($request)->send($request->method !== 'HEAD');
 } catch (Throwable $exception) {
     // Configuration or database is unusable; there is nothing to render a page with.

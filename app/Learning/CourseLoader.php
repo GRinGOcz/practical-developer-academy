@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pda\Learning;
 
 use JsonException;
+use Pda\Infrastructure\SafePath;
 
 /**
  * Reads course.json and the manifests of ready lessons. Anything doubtful is an error:
@@ -18,11 +19,6 @@ final class CourseLoader
     public const SCHEMA_VERSION = 1;
     private const STAGES = ['setup', 'study', 'assignments', 'projects'];
     private const STATUSES = ['planned', 'ready', 'archived'];
-    private const RUNNER_PROFILES = [
-        'php-basic', 'php-unit', 'php-http', 'php-db', 'static-analysis', 'browser', 'integration-mock',
-    ];
-    private const REQUIRED_FILES = ['theory', 'examples', 'assignment', 'hints', 'summary'];
-
     /** @var list<string> */
     private array $errors = [];
 
@@ -111,6 +107,7 @@ final class CourseLoader
                 'prerequisites' => $this->stringList($item['prerequisites'] ?? [], "$context: prerequisites"),
                 'contentVersion' => null,
                 'testSuiteVersion' => null,
+                'contentPath' => null,
             ];
 
             if (isset($ids[$id])) {
@@ -126,7 +123,7 @@ final class CourseLoader
             $orders[$lesson['order']] = true;
 
             if ($lesson['status'] === 'ready') {
-                [$lesson['contentVersion'], $lesson['testSuiteVersion']]
+                [$lesson['contentVersion'], $lesson['testSuiteVersion'], $lesson['contentPath']]
                     = $this->readyLesson($item, $id, $root, $context);
             }
             $lessons[] = $lesson;
@@ -137,82 +134,31 @@ final class CourseLoader
 
     /**
      * @param array<mixed> $item
-     * @return array{?int, ?int}
+     * @return array{?int, ?int, ?string}
      */
     private function readyLesson(array $item, string $id, string $root, string $context): array
     {
-        $directory = $this->safePath($root, $item['path'] ?? null, "$context: path");
+        $directory = SafePath::resolve($root, $item['path'] ?? null);
         if ($directory === null) {
-            return [null, null];
+            $this->errors[] = "$context: path: adresář neexistuje nebo má nepovolenou cestu.";
+            return [null, null, null];
         }
 
-        $manifestPath = $this->safePath($directory, 'lesson.json', "$context: lesson.json");
-        $manifest = $manifestPath === null ? null : $this->readJson($manifestPath, "$context: lesson.json");
-        if ($manifest === null) {
-            return [null, null];
+        try {
+            $content = (new LessonReader())->read($directory, $id);
+        } catch (InvalidManifest $exception) {
+            array_push($this->errors, ...$exception->errors);
+            return [null, null, null];
         }
 
-        if (($manifest['schemaVersion'] ?? null) !== self::SCHEMA_VERSION) {
-            $this->errors[] = "$context: nepodporovaná hodnota schemaVersion.";
-        }
-        if (($manifest['id'] ?? null) !== $id) {
-            $this->errors[] = "$context: ID v lesson.json se liší od ID v course.json.";
-        }
-        $contentVersion = $this->positiveInt($manifest, 'contentVersion', $context);
+        // Any change of lesson content must be visible in the course hash.
+        $this->sources[$id] = serialize([$content->texts, $content->hints,
+            $content->questions, $content->checklist, $content->completion, $content->contentVersion]);
 
-        $files = is_array($manifest['files'] ?? null) ? $manifest['files'] : [];
-        foreach (self::REQUIRED_FILES as $required) {
-            if (!isset($files[$required])) {
-                $this->errors[] = "$context: chybí povinný soubor \"$required\".";
-            }
-        }
-        foreach ($files as $key => $file) {
-            $path = $this->safePath($directory, $file, "$context: files.$key");
-            if ($path !== null && !is_file($path)) {
-                $this->errors[] = "$context: files.$key není soubor.";
-            }
-        }
+        /** @var string $path validated by SafePath */
+        $path = $item['path'];
 
-        $testSuiteVersion = null;
-        $runner = $manifest['runner'] ?? null;
-        if (is_array($runner)) {
-            $this->oneOf($runner, 'profile', self::RUNNER_PROFILES, "$context: runner");
-            $testSuiteVersion = $this->positiveInt($runner, 'testSuiteVersion', "$context: runner");
-            $this->safePath($directory, $runner['cases'] ?? null, "$context: runner.cases");
-        }
-
-        return [$contentVersion, $testSuiteVersion];
-    }
-
-    /** Resolves a relative path that must exist inside $root without passing through a link. */
-    private function safePath(string $root, mixed $relative, string $context): ?string
-    {
-        if (!is_string($relative) || preg_match('#^[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*$#D', $relative) !== 1) {
-            $this->errors[] = "$context: nepovolená cesta.";
-            return null;
-        }
-
-        $current = $root;
-        foreach (explode('/', $relative) as $segment) {
-            if ($segment === '.' || $segment === '..') {
-                $this->errors[] = "$context: nepovolená cesta.";
-                return null;
-            }
-            $current .= DIRECTORY_SEPARATOR . $segment;
-            if (is_link($current)) {
-                $this->errors[] = "$context: symbolické odkazy nejsou povoleny.";
-                return null;
-            }
-        }
-
-        $real = realpath($current);
-        // A Windows junction is not reported by is_link(), but realpath() resolves it elsewhere.
-        if ($real === false || !str_starts_with($real, $root . DIRECTORY_SEPARATOR)) {
-            $this->errors[] = "$context: soubor neexistuje nebo leží mimo povolený adresář.";
-            return null;
-        }
-
-        return $real;
+        return [$content->contentVersion, $content->testSuiteVersion, $path];
     }
 
     /** @param list<Lesson> $lessons */

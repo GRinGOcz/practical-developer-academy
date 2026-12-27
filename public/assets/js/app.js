@@ -31,4 +31,50 @@
             toggle.focus();
         }
     });
+
+    const copy = async (button, getText) => {
+        const label = button.textContent;
+        try {
+            await navigator.clipboard.writeText(await getText());
+            button.textContent = 'Zkopírováno';
+        } catch {
+            button.textContent = 'Kopírování selhalo';
+        }
+        setTimeout(() => { button.textContent = label; }, 2000);
+    };
+
+    for (const code of document.querySelectorAll('pre > code')) {
+        const language = /language-(\w+)/.exec(code.className)?.[1];
+        const text = code.textContent;
+        if (language && window.hljs?.getLanguage(language)) {
+            window.hljs.highlightElement(code);
+        }
+
+        const bar = document.createElement('div');
+        bar.className = 'code-bar';
+        const name = document.createElement('span');
+        name.textContent = { php: 'PHP', sh: 'Terminál', output: 'Výstup' }[language] ?? '';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = 'Kopírovat';
+        button.addEventListener('click', () => copy(button, () => text));
+        bar.append(name, button);
+
+        const pre = code.parentElement;
+        const wrapper = document.createElement('div');
+        wrapper.className = 'code-block';
+        pre.replaceWith(wrapper);
+        wrapper.append(bar, pre);
+    }
+
+    for (const button of document.querySelectorAll('.copy-lesson')) {
+        button.hidden = false;
+        button.addEventListener('click', () => copy(button, async () => {
+            const response = await fetch(button.dataset.source);
+            if (!response.ok) {
+                throw new Error('Lesson text is not available.');
+            }
+            return response.text();
+        }));
+    }
 })();

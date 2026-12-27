@@ -89,6 +89,16 @@ final readonly class Diagnostics
                 : "Port $port používá jiný program, nebo aplikace neodpovídá. Log: docker compose logs app",
         );
 
+        if ($healthy) {
+            [$code] = $this->system->capture(['docker', 'compose', 'exec', '-T', 'app', 'test', '-w', '/workspace']);
+            $checks[] = $this->check(
+                'Aplikace může zapisovat do pracovní složky',
+                $code === 0,
+                (new Settings($this->system->rootDir . '/.env'))->value('PDA_WORKSPACE_DIR') ?? './workspace',
+                'Zkontrolujte vlastníka složky workspace a hodnoty PDA_UID a PDA_GID v souboru .env.',
+            );
+        }
+
         return $checks;
     }
 

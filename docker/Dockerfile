@@ -23,7 +23,7 @@ COPY public public
 COPY templates templates
 COPY docker/entrypoint.sh /usr/local/bin/pda-entrypoint
 RUN chmod 0755 /usr/local/bin/pda-entrypoint && chmod -R a+rX /app
-ENV PDA_STORAGE_DIR=/data PDA_CACHE_DIR=/tmp/pda-cache PDA_LOG_PATH=php://stderr
+ENV PDA_STORAGE_DIR=/data PDA_CACHE_DIR=/tmp/pda-cache PDA_LOG_PATH=php://stderr PDA_WORKSPACE_DIR=/workspace
 USER www-data
 EXPOSE 8080
 ENTRYPOINT ["pda-entrypoint"]

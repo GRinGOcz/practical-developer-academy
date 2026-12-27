@@ -31,6 +31,19 @@ final class InstallerTest extends TestCase
         self::assertSame("OTHER=1\nPDA_PORT=8081\n", file_get_contents($this->tmp . '/.env'));
     }
 
+    public function testPathsWithSpecialCharactersSurviveTheEnvFile(): void
+    {
+        $settings = new Settings($this->tmp . '/.env');
+        $path = '/home/a b/práce #1 $x';
+
+        $settings->append('PDA_WORKSPACE_DIR', $path);
+
+        self::assertSame($path, $settings->value('PDA_WORKSPACE_DIR'));
+        self::assertSame("PDA_WORKSPACE_DIR='$path'\n", file_get_contents($this->tmp . '/.env'));
+        $this->expectException(RuntimeException::class);
+        $settings->append('OTHER', "it's");
+    }
+
     public function testRejectsPrivilegedPort(): void
     {
         $this->writeFile('.env', "PDA_PORT=80\n");

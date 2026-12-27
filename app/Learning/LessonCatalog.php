@@ -11,12 +11,12 @@ use PDOStatement;
  * Read side of the catalog, used by the web interface.
  *
  * @phpstan-type LessonRow array{id: string, group_id: string, number: string, title: string,
- *     summary: string, status: string, stage: string, group_title: string}
+ *     summary: string, status: string, stage: string, group_title: string, content_path: ?string}
  * @phpstan-type GroupRow array{id: string, stage: string, title: string, lessons: list<LessonRow>}
  */
 final readonly class LessonCatalog
 {
-    private const SELECT = 'SELECT l.id, l.group_id, l.number, l.title, l.summary, l.status,
+    private const SELECT = 'SELECT l.id, l.group_id, l.number, l.title, l.summary, l.status, l.content_path,
             g.stage, g.title AS group_title
         FROM lessons l JOIN lesson_groups g ON g.course_id = l.course_id AND g.id = l.group_id
         WHERE l.course_id = ? AND l.status <> \'archived\'';

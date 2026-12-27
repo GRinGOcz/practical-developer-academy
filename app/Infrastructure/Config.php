@@ -16,6 +16,8 @@ final readonly class Config
         public string $cacheDir,
         public string $logPath,
         public DateTimeZone $timezone,
+        public string $workspaceDir,
+        public string $workspaceDisplayDir,
     ) {
     }
 
@@ -37,6 +39,8 @@ final readonly class Config
 
         $storageDir = $value('PDA_STORAGE_DIR', $rootDir . '/storage');
 
+        $workspaceDir = $value('PDA_WORKSPACE_DIR', $rootDir . '/workspace');
+
         return new self(
             $rootDir,
             $appEnv === 'development',
@@ -44,6 +48,9 @@ final readonly class Config
             $value('PDA_CACHE_DIR', $storageDir . '/cache'),
             $value('PDA_LOG_PATH', $storageDir . '/logs/app.log'),
             new DateTimeZone($timezoneName),
+            $workspaceDir,
+            // In a container the folder is mounted from the host; the student needs the host path.
+            $value('PDA_WORKSPACE_HOST_PATH', $workspaceDir),
         );
     }
 }

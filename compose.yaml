@@ -1,15 +1,45 @@
 name: pda
 
 services:
+  # Hands the data volume to the user the application runs as, then exits.
+  init:
+    image: pda/app:local
+    pull_policy: never
+    user: "0:0"
+    entrypoint: ["chown", "-R", "${PDA_UID:-33}:${PDA_GID:-33}", "/data"]
+    volumes:
+      - data:/data
+    network_mode: none
+    read_only: true
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+    security_opt:
+      - no-new-privileges:true
+
   app:
     image: pda/app:local
     build:
       context: .
       dockerfile: docker/Dockerfile
+    # Files created in the workspace must belong to the student (set by the installer).
+    user: "${PDA_UID:-33}:${PDA_GID:-33}"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    environment:
+      PDA_WORKSPACE_HOST_PATH: "${PDA_WORKSPACE_DIR:-./workspace}"
     ports:
       - "127.0.0.1:${PDA_PORT:-8080}:8080"
     volumes:
       - data:/data
+      - type: bind
+        source: ${PDA_WORKSPACE_DIR:-./workspace}
+        target: /workspace
+        bind:
+          create_host_path: false
     read_only: true
     tmpfs:
       - /tmp

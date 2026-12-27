@@ -48,17 +48,18 @@ final readonly class CatalogSync
 
         $lesson = $this->pdo->prepare(
             'INSERT INTO lessons (course_id, id, group_id, number, display_order, title, summary, status,
-                 content_version, test_suite_version)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 content_version, test_suite_version, content_path)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
              ON CONFLICT (course_id, id) DO UPDATE SET group_id = excluded.group_id, number = excluded.number,
                  display_order = excluded.display_order, title = excluded.title, summary = excluded.summary,
                  status = excluded.status, content_version = excluded.content_version,
-                 test_suite_version = excluded.test_suite_version',
+                 test_suite_version = excluded.test_suite_version, content_path = excluded.content_path',
         );
         foreach ($course->lessons as $item) {
             $lesson->execute([
                 $course->id, $item['id'], $item['groupId'], $item['number'], $item['order'], $item['title'],
                 $item['summary'], $item['status'], $item['contentVersion'], $item['testSuiteVersion'],
+                $item['contentPath'],
             ]);
         }
 

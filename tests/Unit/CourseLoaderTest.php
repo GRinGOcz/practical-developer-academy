@@ -30,13 +30,11 @@ final class CourseLoaderTest extends TestCase
         $loader = new CourseLoader();
         $hash = $loader->load($this->tmp)->hash;
 
-        $path = $this->tmp . '/basics/demo-001/lesson.json';
-        $json = (string) file_get_contents($path);
-        file_put_contents($path, str_replace(',', ",\r\n", $json));
-        $crlf = $loader->load($this->tmp)->hash;
-        file_put_contents($path, str_replace(',', ",\n", $json));
-        self::assertSame($crlf, $loader->load($this->tmp)->hash);
-        self::assertNotSame($hash, $crlf);
+        $theory = $this->tmp . '/basics/demo-001/theory.md';
+        file_put_contents($theory, "## theory\r\n");
+        self::assertSame($hash, $loader->load($this->tmp)->hash);
+        file_put_contents($theory, "## changed\n");
+        self::assertNotSame($hash, $loader->load($this->tmp)->hash);
     }
 
     /** @return iterable<string, array{array<string, mixed>, array<string, mixed>, array<string, mixed>, string}> */
@@ -49,14 +47,19 @@ final class CourseLoaderTest extends TestCase
         yield 'unknown group' => [[], ['groupId' => 'nope'], [], 'neznámá skupina'];
         yield 'missing prerequisite' => [[], ['prerequisites' => ['demo-999']], [], 'neexistující předpoklad'];
         yield 'cycle' => [['prerequisites' => ['demo-002']], [], [], 'cyklus'];
-        yield 'traversal' => [['path' => 'basics/../basics/demo-001'], [], [], 'nepovolená cesta'];
-        yield 'absolute path' => [['path' => '/etc'], [], [], 'nepovolená cesta'];
-        yield 'Windows drive' => [['path' => 'C:/temp'], [], [], 'nepovolená cesta'];
-        yield 'backslash' => [['path' => 'basics\\demo-001'], [], [], 'nepovolená cesta'];
+        yield 'traversal' => [['path' => 'basics/../basics/demo-001'], [], [], 'nepovolenou cestu'];
+        yield 'absolute path' => [['path' => '/etc'], [], [], 'nepovolenou cestu'];
+        yield 'Windows drive' => [['path' => 'C:/temp'], [], [], 'nepovolenou cestu'];
+        yield 'backslash' => [['path' => 'basics\\demo-001'], [], [], 'nepovolenou cestu'];
         yield 'ready without directory' => [['path' => 'basics/none'], [], [], 'neexistuje'];
         yield 'ID mismatch' => [[], [], ['id' => 'other'], 'liší'];
         yield 'bad version' => [[], [], ['contentVersion' => 0], 'contentVersion'];
         yield 'missing files' => [[], [], ['files' => []], 'povinný soubor'];
+        yield 'no completion rule' => [[], [], ['completion' => []], 'alespoň jednu část'];
+        yield 'quiz required but missing' => [[], [], ['completion' => ['requireQuiz' => true]], 'chybí'];
+        yield 'starter outside lesson' => [
+            [], [], ['workspace' => ['starterPath' => '../..', 'entrypoint' => 'course.json']], 'workspace',
+        ];
         yield 'unknown runner' => [[], [], ['runner' => ['profile' => 'sh -c']], 'profile'];
         yield 'schema version' => [[], [], ['schemaVersion' => 2], 'schemaVersion'];
     }
@@ -96,7 +99,7 @@ final class CourseLoaderTest extends TestCase
         }
 
         $this->expectException(InvalidManifest::class);
-        $this->expectExceptionMessage('symbolické odkazy');
+        $this->expectExceptionMessage('nepovolenou cestu');
         (new CourseLoader())->load($this->tmp);
     }
 

@@ -16,7 +16,8 @@ final readonly class Kernel
         'Content-Security-Policy' => "default-src 'self'; object-src 'none'; base-uri 'none'; "
             . "form-action 'self'; frame-ancestors 'none'",
         'X-Content-Type-Options' => 'nosniff',
-        'Referrer-Policy' => 'no-referrer',
+        // Not "no-referrer": browsers would then send "Origin: null" with our own forms.
+        'Referrer-Policy' => 'same-origin',
         'Cross-Origin-Opener-Policy' => 'same-origin',
     ];
 
@@ -45,6 +46,8 @@ final readonly class Kernel
     private function errorResponse(int $status): Response
     {
         [$title, $message] = match ($status) {
+            403 => ['Požadavek odmítnut', 'Stránka formuláře byla zastaralá nebo požadavek přišel odjinud. '
+                . 'Vraťte se zpět, obnovte stránku a zkuste to znovu.'],
             404 => ['Stránka nenalezena', 'Na této adrese nic není. Zkontrolujte odkaz nebo přejděte na přehled.'],
             405 => ['Nepovolená metoda', 'Tato adresa zvolený způsob požadavku nepřijímá.'],
             421 => ['Nepovolená adresa', 'Akademii otevírejte přes http://127.0.0.1 nebo http://localhost.'],

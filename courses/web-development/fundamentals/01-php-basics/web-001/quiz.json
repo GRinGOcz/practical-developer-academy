@@ -1,0 +1,40 @@
+{
+  "questions": [
+    {
+      "id": "where-runs",
+      "type": "single",
+      "question": "Kde se vykoná PHP kód webové stránky?",
+      "options": [
+        { "id": "browser", "text": "V prohlížeči návštěvníka" },
+        { "id": "server", "text": "Na serveru, prohlížeč dostane jen výsledek" },
+        { "id": "editor", "text": "V editoru při uložení souboru" }
+      ],
+      "correct": ["server"],
+      "explanation": "Server kód spustí a prohlížeči pošle jen to, co kód vypsal."
+    },
+    {
+      "id": "assignment",
+      "type": "single",
+      "question": "Co udělá řádek $city = 'Brno'; ?",
+      "options": [
+        { "id": "compare", "text": "Porovná proměnnou s textem Brno" },
+        { "id": "store", "text": "Uloží text Brno do proměnné $city" },
+        { "id": "print", "text": "Vypíše Brno na stránku" }
+      ],
+      "correct": ["store"],
+      "explanation": "Jedno = znamená „ulož do“. Nic se tím nevypisuje, k tomu slouží echo."
+    },
+    {
+      "id": "escaping",
+      "type": "multiple",
+      "question": "Proč vypisujeme proměnné přes htmlspecialchars()? Vyber všechny správné důvody.",
+      "options": [
+        { "id": "layout", "text": "Aby znaky jako < nerozbily strukturu stránky" },
+        { "id": "xss", "text": "Aby cizí text nemohl do stránky vložit vlastní kód" },
+        { "id": "speed", "text": "Aby se stránka načítala rychleji" }
+      ],
+      "correct": ["layout", "xss"],
+      "explanation": "Escapování chrání strukturu i návštěvníky. Na rychlost vliv nemá."
+    }
+  ]
+}

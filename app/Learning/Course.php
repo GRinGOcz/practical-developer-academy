@@ -10,7 +10,7 @@ namespace Pda\Learning;
  * @phpstan-type Group array{id: string, stage: string, title: string}
  * @phpstan-type Lesson array{id: string, number: string, order: int, groupId: string, title: string,
  *     summary: string, status: string, prerequisites: list<string>, contentVersion: ?int,
- *     testSuiteVersion: ?int}
+ *     testSuiteVersion: ?int, contentPath: ?string}
  */
 final readonly class Course
 {

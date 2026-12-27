@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "web-001",
+  "contentVersion": 1,
+  "estimatedMinutes": 60,
+  "files": {
+    "theory": "theory.md",
+    "examples": "examples.md",
+    "assignment": "assignment.md",
+    "hints": "hints.md",
+    "summary": "summary.md",
+    "quiz": "quiz.json",
+    "checklist": "checklist.json"
+  },
+  "workspace": { "starterPath": "starter", "entrypoint": "index.php" },
+  "completion": {
+    "requireReading": true,
+    "requireQuiz": true,
+    "requireChecklist": true,
+    "requireTests": false
+  }
+}

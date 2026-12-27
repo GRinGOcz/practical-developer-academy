@@ -3,6 +3,11 @@
 {block content}
 <h1>Přehled</h1>
 
+<section n:if="$continue">
+    <h2>Pokračovat</h2>
+    <p><a class="button" href="/courses/{$course['id']}/lessons/{$continue['id']}">{$continue['number']} {$continue['title']}</a></p>
+</section>
+
 <section>
     <h2>{$course['title']}</h2>
     {if $counts['ready'] === 0}
