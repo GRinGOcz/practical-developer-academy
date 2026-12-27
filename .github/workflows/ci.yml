@@ -24,12 +24,17 @@ jobs:
       - name: PHPUnit
         shell: bash
         run: |
-          set -o pipefail
-          vendor/bin/phpunit --colors=never 2>&1 | tee phpunit.txt && exit 0
-          # The log needs a login to read; an annotation does not.
-          echo "::error title=PHPUnit::$(sed -n '/^There w/,$p' phpunit.txt | head -n 60 | tr -d '\r' \
-            | sed 's/%/%25/g' | awk '{ printf "%s%%0A", $0 }')"
-          exit 1
+          status=0
+          php vendor/phpunit/phpunit/phpunit --colors=never > phpunit.txt 2>&1 || status=$?
+          cat phpunit.txt
+          [ "$status" -eq 0 ] && exit 0
+          # The log needs a login to read; an annotation does not. Report from the first problem on,
+          # or the end of the output when PHPUnit died before it could summarise.
+          report=$(sed -n '/^There w/,$p' phpunit.txt | head -n 60)
+          [ -n "$report" ] || report=$(tail -n 40 phpunit.txt)
+          encoded=$(printf '%s' "$report" | tr -d '\r' | sed 's/%/%25/g' | awk '{ printf "%s%%0A", $0 }')
+          echo "::error title=PHPUnit::exit $status%0A$encoded"
+          exit "$status"
       - run: php bin/catalog validate
 
   container:
