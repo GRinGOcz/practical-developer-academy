@@ -1,10 +1,19 @@
 {
   "items": [
-    { "id": "runs", "label": "Stránka běží přes http://127.0.0.1:8000 bez chybových hlášek.", "required": true },
-    { "id": "variables", "label": "Název, adresa a popis jsou v proměnných a změna proměnné změní stránku.", "required": true },
-    { "id": "ids", "label": "Prvky mají id company-name, company-address a company-description.", "required": true },
-    { "id": "escaped", "label": "Ve zdrojovém kódu stránky je místo & zápis &amp; a není tam žádné PHP.", "required": true },
-    { "id": "comment", "label": "PHP část obsahuje komentář.", "required": true },
-    { "id": "bonus", "label": "Bonus: rok založení v patičce.", "required": false }
+    {
+      "id": "runs",
+      "label": "Stránku jsem spustil(a) na svém počítači přes http://127.0.0.1:8000.",
+      "required": true
+    },
+    {
+      "id": "source",
+      "label": "Ve zdrojovém kódu stránky jsem našel(a) &amp; a žádné PHP.",
+      "required": true
+    },
+    {
+      "id": "bonus",
+      "label": "Bonus: rok založení v patičce.",
+      "required": false
+    }
   ]
 }

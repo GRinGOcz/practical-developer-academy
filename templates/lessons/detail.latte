@@ -84,9 +84,53 @@
         </fieldset>
         <button class="primary">Vyhodnotit</button>
     </form>
+{elseif $tab === 'tests'}
+    <p>Kontrola spustí kopii vašeho kódu v odděleném kontejneru bez sítě. Vaše soubory nemění.</p>
+    <p n:if="!$runnerAlive" class="notice">Runner není spuštěný. Spusťte ho příkazem <code>./pda start</code> (Windows: <code>.\pda start</code>) ve složce akademie.</p>
+    <p n:if="!$hasWorkspace" class="notice">Nejdřív si v záložce <a href="?tab=assignment">Zadání</a> připravte pracovní složku.</p>
+    {var $active = $latest && ($latest['status'] === 'queued' || $latest['status'] === 'running')}
+    <form n:if="!$active && $hasWorkspace" method="post" action="{$action}/test">
+        <input type="hidden" name="token" value="{$token}">
+        <button class="primary">Zkontrolovat řešení</button>
+    </form>
+
+    {if $latest}
+        <h2>Poslední kontrola</h2>
+        <p role="status" data-run-status="/api/v1/test-runs/{$latest['id']}" data-status="{$latest['status']}">
+            {include '../components/run.latte', run: $latest}
+        </p>
+        {if $active}
+            <p><a href="?tab=tests">Obnovit stav</a></p>
+            <form method="post" action="{$action}/test-cancel">
+                <input type="hidden" name="token" value="{$token}">
+                <button>Zrušit kontrolu</button>
+            </form>
+        {/if}
+        <p n:if="$latest['summary']">{$latest['summary']}</p>
+        <p n:if="$latest['content_version'] !== $content->contentVersion" class="notice">Lekce se od této kontroly změnila, spusťte ji znovu.</p>
+        <ul n:if="$results" class="results">
+            <li n:foreach="$results as $result">
+                <strong>{=['pass' => '✓ Prošlo', 'fail' => '✗ Neprošlo', 'error' => '! Chyba', 'skip' => '– Neprovedeno'][$result['status']]}:</strong>
+                {$result['label']}{if !$result['required']} (nepovinné){/if}
+                {if $result['status'] === 'fail'}
+                    <p>{$result['feedback']}</p>
+                    <p n:if="$result['expected_text'] !== ''">Očekáváno: <code>{$result['expected_text']}</code></p>
+                    <p n:if="$result['actual_text'] !== ''">Skutečnost: <code>{$result['actual_text']}</code></p>
+                {/if}
+            </li>
+        </ul>
+        <p n:if="$results">Výsledky patří ke kódu v okamžiku spuštění kontroly, ne k pozdějším úpravám.</p>
+
+        {if count($history) > 1}
+            <h2>Historie</h2>
+            <ul>
+                <li n:foreach="$history as $run">{include '../components/run.latte', run: $run}</li>
+            </ul>
+        {/if}
+    {/if}
 {elseif $tab === 'completion'}
     <h2>Kontrolní seznam</h2>
-    <p>Automatická kontrola kódu zatím není, body potvrzujete sami.</p>
+    <p>Tyto body nelze ověřit automaticky, potvrzujete je sami.</p>
     <form method="post" action="{$action}/checklist">
         <input type="hidden" name="token" value="{$token}">
         <label n:foreach="$content->checklist as $item" class="option">

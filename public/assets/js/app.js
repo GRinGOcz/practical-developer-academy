@@ -77,4 +77,23 @@
             return response.text();
         }));
     }
+
+    const run = document.querySelector('[data-run-status]');
+    if (run && ['queued', 'running'].includes(run.dataset.status)) {
+        let delay = 1000;
+        const poll = async () => {
+            try {
+                const response = await fetch(run.dataset.runStatus);
+                if (response.ok && (await response.json()).status !== run.dataset.status) {
+                    location.assign('?tab=tests');
+                    return;
+                }
+            } catch {
+                // The application may be restarting; try again later.
+            }
+            delay = Math.min(delay * 1.3, 5000);
+            setTimeout(poll, delay);
+        };
+        setTimeout(poll, delay);
+    }
 })();

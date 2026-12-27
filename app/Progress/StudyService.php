@@ -5,11 +5,12 @@ declare(strict_types=1);
 namespace Pda\Progress;
 
 use Pda\Learning\LessonContent;
+use Pda\Testing\TestRunRepository;
 
 /** Rules of studying: what a submitted quiz scores and when a lesson may be completed. */
 final readonly class StudyService
 {
-    public function __construct(private StudyRepository $repository)
+    public function __construct(private StudyRepository $repository, private TestRunRepository $runs)
     {
     }
 
@@ -89,8 +90,11 @@ final readonly class StudyService
             ];
         }
         if ($content->completion['tests']) {
-            // There is no runner yet, so a lesson that requires tests cannot be completed.
-            $requirements[] = ['label' => 'Automatické testy', 'met' => false];
+            $requirements[] = [
+                'label' => 'Automatická kontrola prošla',
+                'met' => $content->testSuiteVersion !== null
+                    && $this->runs->hasPassed($courseId, $lessonId, $version, $content->testSuiteVersion),
+            ];
         }
 
         return $requirements;

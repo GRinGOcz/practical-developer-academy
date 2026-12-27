@@ -10,4 +10,7 @@ parameters:
         - bin/healthcheck
         - bin/pda
         - bin/diagnostics
+        - bin/runner
+        - bin/export
+        - runner
         - installer/common

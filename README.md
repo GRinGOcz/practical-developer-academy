@@ -4,25 +4,33 @@ Lokální offline výuka webového vývoje. *Learn by building.*
 
 ## Stav
 
-Hotový je **základ aplikace a studijní průchod (fáze 1 a 2)**: osnova 200 lekcí a jedna pilotní lekce
-(001) s výkladem, ukázkami, zadáním, nápovědami, otázkami, kontrolním seznamem, pokrokem a pracovní
-složkou. Ostatní lekce jsou zatím jen v osnově. **Automatická kontrola řešení (runner) neexistuje**,
-splnění zadání potvrzuje student sám.
+Hotový je **základ aplikace, studijní průchod a automatická kontrola řešení (fáze 1 až 3)**: osnova
+200 lekcí a jedna pilotní lekce (001) s výkladem, ukázkami, zadáním, nápovědami, otázkami, kontrolním
+seznamem, testy, pokrokem a pracovní složkou. Ostatní lekce jsou zatím jen v osnově. Kontrola umí zatím
+jeden profil, `php-basic` (jedna PHP stránka bez databáze a sítě).
 
 | Ověřeno | Neověřeno |
 |---|---|
-| Linux (CachyOS, x86-64): instalace, start, stop, aktualizace, odinstalace | instalace a běh v Dockeru na Windows a macOS |
-| CI: instalace, diagnostika a odinstalace na Ubuntu x86-64 a ARM64 | ostatní distribuce, rootless Docker |
-| CI: testy PHP 8.4 a 8.5 na Linuxu (x86-64, ARM64), Windows (x86-64) a macOS (Intel, Apple Silicon) | Windows ARM64 |
-| Celý průchod pilotní lekcí v Chromiu (desktop, 360 px, světlý i tmavý režim) | ostatní prohlížeče |
+| Linux (CachyOS, x86-64): instalace, kontrola řešení od kliknutí po výsledek, export, odinstalace | instalace a kontrola v Dockeru na Windows a macOS |
+| Linux: instalace s přibaleným PHP, příprava PHP i na Alpine bez PHP | ostatní distribuce, rootless Docker |
+| CI (poslední zveřejněná verze): testy PHP 8.4 a 8.5 na Linuxu (x86-64, ARM64), Windows (x86-64) a macOS (Intel, Apple Silicon) | runner a přibalené PHP na Windows, macOS a ARM64, dokud neproběhne CI |
+| Záložka Testy v Chromiu (desktop, 360 px) | ostatní prohlížeče, Windows ARM64 |
 
-Výsledky CI jsou na GitHubu v záložce Actions. CI na Windows a macOS zkouší jen PHP kód, ne instalaci.
-Windows EXE instalátor chybí.
+Výsledky CI jsou na GitHubu v záložce Actions. CI na Windows a macOS nemá Docker pro linuxové
+kontejnery, zkouší tam jen PHP kód a přípravu PHP. Windows EXE instalátor chybí.
 
 ## Instalace
 
-Zatím je potřeba mít na počítači **PHP 8.4.1+** a **Docker s Compose v2**. První instalace stahuje obrazy
-a knihovny, takže potřebuje internet. Potom aplikace běží offline.
+Je potřeba mít **Docker s Compose v2**. PHP mít nemusíte: když na počítači není PHP 8.4.1+
+s rozšířeními dom, mbstring a tokenizer, instalátor se zeptá a stáhne samostatné PHP do složky
+`runtime/`. Do systému ho neinstaluje a stažený soubor ověří kontrolním součtem. První instalace stahuje
+obrazy a knihovny, takže potřebuje internet. Potom aplikace běží offline.
+
+Bez internetu lze archiv PHP předem uložit do `installer/runtime/` (názvy a součty jsou v
+`installer/common/php-runtime.txt`). Linuxové a macOS binárky pocházejí z
+[static-php-cli](https://static-php.dev), jiného projektu než PHP, který součty nezveřejňuje. Součty
+v repozitáři proto jen zaručují, že dostanete stejný soubor jako autor. Na Windows se stahuje oficiální
+PHP, které potřebuje Microsoft Visual C++ Redistributable, a na ARM64 běží v emulaci.
 
 | Systém | Příkaz z adresáře projektu |
 |---|---|
@@ -35,19 +43,30 @@ a zapíše ho do `.env`.
 
 ## Ovládání
 
+Ve složce akademie. Na Windows pište `.\pda` místo `./pda`.
+
 | Příkaz | Co dělá |
 |---|---|
-| `php bin/pda start` | spustí aplikaci |
-| `php bin/pda open` | spustí ji a otevře prohlížeč |
-| `php bin/pda stop` | zastaví ji |
-| `php bin/pda status` | ukáže stav kontejneru |
-| `php bin/pda update` | sestaví aplikaci z aktuálních souborů |
-| `php bin/diagnostics` | zkontroluje prostředí a běžící aplikaci |
-| `php bin/pda uninstall` | odstraní aplikaci, **data zůstanou** |
-| `php bin/pda uninstall --delete-data` | smaže i data, po potvrzení |
+| `./pda start` | spustí aplikaci a runner |
+| `./pda open` | spustí je a otevře prohlížeč |
+| `./pda stop` | zastaví je |
+| `./pda status` | ukáže stav kontejneru a runneru |
+| `./pda update` | sestaví aplikaci z aktuálních souborů |
+| `./pda diagnostics` | zkontroluje prostředí a běžící aplikaci |
+| `./pda export [soubor]` | uloží pokrok a historii kontrol do JSON |
+| `./pda uninstall` | odstraní aplikaci, **data zůstanou** |
+| `./pda uninstall --delete-data` | smaže i data, po potvrzení |
 
-Zavření prohlížeče aplikaci nezastaví. Po restartu počítače se spustí znovu, pokud se spouští Docker a
-aplikaci jste nezastavili příkazem `stop`.
+Zavření prohlížeče aplikaci nezastaví. Po restartu počítače se aplikace spustí znovu s Dockerem, **runner
+ne**: spusťte `./pda start` nebo použijte zástupce akademie.
+
+## Kontrola řešení
+
+Tlačítko „Zkontrolovat řešení“ v záložce Testy zařadí požadavek do fronty. Vyzvedne si ho **runner**,
+program běžící na vašem počítači mimo aplikaci. Zkopíruje pracovní složku a kopii spustí v dočasném
+kontejneru bez sítě, jen pro čtení, bez oprávnění a s limity paměti, procesů a času. Webová aplikace váš
+kód nespouští a k Dockeru nemá přístup. Podrobnosti a omezení jsou v
+[ADR 0003](docs/adr/0003-runner.md).
 
 ## Pracovní složka
 
@@ -58,13 +77,15 @@ ho jako běžnou složku, v Gitu akademie není.
 ## Data a zálohy
 
 Pokrok je v Docker volume `pda_data`. Před migrací databáze se uvnitř volume uloží záloha do
-`backups/`. Export na jiný počítač zatím není.
+`backups/`. `./pda export` uloží pokrok do čitelného JSON souboru. Import zatím není a vlastní kód
+z `workspace/` v exportu není.
 
 ## Když něco nefunguje
 
-1. `php bin/diagnostics` řekne, která podmínka chybí.
+1. `./pda diagnostics` řekne, která podmínka chybí.
 2. `docker compose logs app` ukáže log aplikace.
-3. „Port používá jiný program“: změňte `PDA_PORT` v souboru `.env` a spusťte `php bin/pda start`.
+3. „Port používá jiný program“: změňte `PDA_PORT` v souboru `.env` a spusťte `./pda start`.
+4. Kontrola hlásí, že runner neběží: `./pda start`, jeho log je v `storage/logs/runner.log`.
 
 ## Vývoj
 
@@ -72,6 +93,8 @@ Pokrok je v Docker volume `pda_data`. Před migrací databáze se uvnitř volume
 composer install
 composer check                 # PHPCS, PHPStan (úroveň 8), PHPUnit
 php bin/catalog validate       # kontrola manifestů kurzu
+PDA_DOCKER_TESTS=1 composer test   # navíc bezpečnostní testy se skutečným kontejnerem
+php tests/E2E/run.php          # celý průchod, jen nad instalací na vyhození (zapisuje pokrok)
 ```
 
 Bez Dockeru:
@@ -82,7 +105,7 @@ php bin/catalog sync
 php -S 127.0.0.1:8080 -t public public/index.php
 ```
 
-Po změně obsahu nebo kódu v Dockeru spusťte `php bin/pda update`.
+Po změně obsahu nebo kódu v Dockeru spusťte `./pda update`.
 
 Konfigurace přes proměnné prostředí: `PDA_APP_ENV` (`production`/`development`), `PDA_STORAGE_DIR`,
 `PDA_DB_PATH`, `PDA_CACHE_DIR`, `PDA_LOG_PATH`, `PDA_TIMEZONE`, `PDA_WORKSPACE_DIR`; pro Compose v `.env`
@@ -92,6 +115,7 @@ Konfigurace přes proměnné prostředí: `PDA_APP_ENV` (`production`/`developme
 
 Osnova je v `courses/web-development/course.json`. Lekce se stavem `ready` musí mít `path` k adresáři
 s `lesson.json`, soubory `theory`, `examples`, `assignment`, `hints` (alespoň dva nadpisy `##`),
-`summary`, podle pravidel dokončení i `quiz`, `checklist` a `starter/`. Vzorem je lekce
+`summary`, podle pravidel dokončení i `quiz`, `checklist`, `starter/` a testy (`runner` v `lesson.json`,
+případy v `tests/cases.json`). Vzorem je lekce
 `fundamentals/01-php-basics/web-001`, pravidla vynucuje `app/Learning/LessonReader.php`. Ukázka `php`
 následovaná blokem `output` se v testech spustí a výstup se porovná.

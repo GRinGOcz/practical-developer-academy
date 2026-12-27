@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pda\Installer;
 
+use Pda\Runner\DockerSandbox;
 use RuntimeException;
 
 /** Install, start and stop. One implementation for every operating system. */
@@ -24,11 +25,11 @@ final readonly class Commands
 
         $this->say('Připravuji aplikaci. Poprvé je potřeba internet (stahují se obrazy a knihovny).');
         $this->compose(['build'], 'Sestavení aplikace selhalo. Zkontrolujte připojení k internetu a výpis výše.');
+        $this->pullSandboxImage();
         $this->up($port);
         $this->createShortcut();
 
         $this->say("Hotovo. Akademie běží na http://127.0.0.1:$port");
-        $this->say('Automatická kontrola řešení v této verzi ještě není (runner zatím neexistuje).');
     }
 
     /** Rebuilds from the current files. The running version stays up if the build fails. */
@@ -38,6 +39,9 @@ final readonly class Commands
         $this->prepareHost();
         $port = $this->choosePort();
         $this->compose(['build'], 'Sestavení selhalo, dosavadní verze zůstala beze změny.');
+        $this->pullSandboxImage();
+        // The runner must not keep running the previous version of the code.
+        $this->runner('stop');
         $this->up($port);
         $this->say('Aktualizováno. Pokrok zůstal zachován.');
     }
@@ -64,6 +68,7 @@ final readonly class Commands
 
     public function stop(): void
     {
+        $this->runner('stop');
         $this->compose(['stop'], 'Aplikaci se nepodařilo zastavit.');
         $this->say('Zastaveno. Pokrok zůstal uložen.');
     }
@@ -71,6 +76,7 @@ final readonly class Commands
     public function status(): void
     {
         $this->compose(['ps', '--all'], 'Nelze zjistit stav. Běží Docker?');
+        $this->system->passThrough([PHP_BINARY, $this->system->rootDir . '/bin/runner', 'status']);
     }
 
     public function uninstall(bool $deleteData): void
@@ -86,6 +92,7 @@ final readonly class Commands
         if ($deleteData) {
             $command[] = '--volumes';
         }
+        $this->runner('stop');
         $this->compose($command, 'Odinstalace selhala.');
 
         $shortcut = $this->shortcutPath();
@@ -106,6 +113,36 @@ final readonly class Commands
         }
     }
 
+    /** Saves a data export (progress, attempts, check history) as JSON. No secrets, no code. */
+    public function export(?string $file): void
+    {
+        $file ??= 'pda-export-' . date('Ymd-His') . '.json';
+        if (file_exists($file)) {
+            throw new RuntimeException("Soubor $file už existuje, nepřepíšu ho.");
+        }
+        [$code, $json] = $this->system->capture(['docker', 'compose', 'exec', '-T', 'app', 'php', '/app/bin/export']);
+        if ($code !== 0 || !json_validate($json) || file_put_contents($file, $json . "\n") === false) {
+            throw new RuntimeException('Export se nezdařil. Běží aplikace? ' . $json);
+        }
+        $this->say("Data uložena do $file. Vlastní kód v pracovní složce zálohujte zvlášť.");
+    }
+
+    /** Checks run in this image with networking off; it has to be present beforehand. */
+    private function pullSandboxImage(): void
+    {
+        [$code] = $this->system->capture(['docker', 'image', 'inspect', DockerSandbox::IMAGE]);
+        if ($code !== 0 && $this->system->passThrough(['docker', 'pull', DockerSandbox::IMAGE]) !== 0) {
+            throw new RuntimeException('Nepodařilo se stáhnout image pro testování. Zkontrolujte internet.');
+        }
+    }
+
+    private function runner(string $command): void
+    {
+        if ($this->system->passThrough([PHP_BINARY, $this->system->rootDir . '/bin/runner', $command]) !== 0) {
+            throw new RuntimeException('Runner se nepodařilo ovládnout, automatická kontrola nebude fungovat.');
+        }
+    }
+
     /** The workspace folder on this computer and the user the container has to run as. */
     private function prepareHost(): void
     {
@@ -119,6 +156,10 @@ final readonly class Commands
         }
 
         // Docker Desktop on Windows maps file ownership by itself.
+        if (!$this->settings->has('PDA_RUNNER_TOKEN')) {
+            $this->settings->append('PDA_RUNNER_TOKEN', bin2hex(random_bytes(32)));
+        }
+
         if (PHP_OS_FAMILY === 'Windows' || $this->settings->has('PDA_UID')) {
             return;
         }
@@ -174,6 +215,7 @@ final readonly class Commands
         if (!$this->system->isHealthy($port)) {
             throw new RuntimeException("Aplikace na portu $port neodpovídá. Log: docker compose logs app");
         }
+        $this->runner('start');
     }
 
     /** @param list<string> $arguments */
@@ -193,7 +235,7 @@ final readonly class Commands
     {
         $path = $this->shortcutPath();
         if ($path === null) {
-            $this->say('Zástupce pro tento systém se zatím nevytváří. Spouštějte: php bin/pda open');
+            $this->say('Zástupce pro tento systém se zatím nevytváří. Spouštějte: ./pda open (Windows: .\pda open)');
             return;
         }
         $directory = dirname($path);
@@ -201,7 +243,7 @@ final readonly class Commands
             (!is_dir($directory) && !@mkdir($directory, 0o755, true))
             || file_put_contents($path, DesktopShortcut::contents(PHP_BINARY, $this->system->rootDir)) === false
         ) {
-            $this->say('Zástupce v nabídce se nepodařilo vytvořit. Spouštějte: php bin/pda open');
+            $this->say('Zástupce v nabídce se nepodařilo vytvořit. Spouštějte: ./pda open (Windows: .\pda open)');
             return;
         }
         $this->say('Zástupce přidán do nabídky aplikací.');

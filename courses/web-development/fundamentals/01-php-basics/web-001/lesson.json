@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "web-001",
-  "contentVersion": 1,
+  "contentVersion": 2,
   "estimatedMinutes": 60,
   "files": {
     "theory": "theory.md",
@@ -17,6 +17,7 @@
     "requireReading": true,
     "requireQuiz": true,
     "requireChecklist": true,
-    "requireTests": false
-  }
+    "requireTests": true
+  },
+  "runner": { "profile": "php-basic", "cases": "tests/cases.json", "testSuiteVersion": 1 }
 }

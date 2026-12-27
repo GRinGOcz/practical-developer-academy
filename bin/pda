@@ -5,4 +5,5 @@ declare(strict_types=1);
 
 $run = require dirname(__DIR__) . '/installer/common/cli.php';
 $arguments = $_SERVER['argv'] ?? [];
-exit($run($arguments[1] ?? '', in_array('--delete-data', $arguments, true)));
+$argument = isset($arguments[2]) && !str_starts_with($arguments[2], '--') ? $arguments[2] : null;
+exit($run($arguments[1] ?? '', in_array('--delete-data', $arguments, true), $argument));

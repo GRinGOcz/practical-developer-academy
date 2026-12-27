@@ -1,0 +1,8 @@
+# Portable PHP used when the computer has no suitable PHP. Format: platform sha256 url [fallback-url]
+# Windows checksum comes from downloads.php.net/~windows/releases/releases.json.
+# static-php.dev publishes no checksums, the Linux and macOS ones were computed on first download.
+linux-x86_64 1aeed5bc7967977ca5b1da7163acd91bf9ba3ac56037045d4e91ee2ff2712bb7 https://dl.static-php.dev/static-php-cli/common/php-8.4.23-cli-linux-x86_64.tar.gz
+linux-aarch64 0978d89157292bcc9268a34a73a4d5d2793f8dff1403b5138a94d2af6b7a09b0 https://dl.static-php.dev/static-php-cli/common/php-8.4.23-cli-linux-aarch64.tar.gz
+macos-x86_64 bd1c20f355e73a9f807b24ba62fd98f3a57bc08d063ebb3aa6393909e01ce89e https://dl.static-php.dev/static-php-cli/common/php-8.4.23-cli-macos-x86_64.tar.gz
+macos-aarch64 bba286e442796dbd420d778a016e2817b31d5036d11b3ba316d19a60de912cdc https://dl.static-php.dev/static-php-cli/common/php-8.4.23-cli-macos-aarch64.tar.gz
+windows-x64 ed349675f2a8d34dd19867285465ee594e24157c4969c1fe7538366892f0eaa6 https://downloads.php.net/~windows/releases/php-8.4.29-nts-Win32-vs17-x64.zip https://downloads.php.net/~windows/releases/archives/php-8.4.29-nts-Win32-vs17-x64.zip

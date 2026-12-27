@@ -10,6 +10,7 @@ use Pda\Http\View;
 use Pda\Learning\LessonCatalog;
 use Pda\Progress\ProgressRepository;
 use Pda\Progress\StudyRepository;
+use Pda\Testing\TestRunRepository;
 
 final readonly class PageController
 {
@@ -20,6 +21,7 @@ final readonly class PageController
         private LessonCatalog $catalog,
         private ProgressRepository $progress,
         private StudyRepository $study,
+        private TestRunRepository $runs,
         private View $view,
     ) {
     }
@@ -51,6 +53,22 @@ final readonly class PageController
         $course = $this->requireCourse($courseId);
 
         return $this->groupList('study', $course['id'], ['setup', 'study'], $course['title']);
+    }
+
+    public function tests(): Response
+    {
+        $history = $this->runs->history(null, null, 50, time());
+        $lessons = [];
+        foreach ($history as $run) {
+            $lessons[$run['lesson_id']] ??= $this->catalog->lesson($run['course_id'], $run['lesson_id']);
+        }
+
+        return $this->view->render('testing/history.latte', [
+            'active' => 'tests',
+            'history' => $history,
+            'lessons' => $lessons,
+            'runnerAlive' => $this->runs->isRunnerAlive(time()),
+        ]);
     }
 
     public function assignments(): Response

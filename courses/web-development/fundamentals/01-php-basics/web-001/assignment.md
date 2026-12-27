@@ -8,6 +8,7 @@ uprostřed HTML. Všechny údaje si **vymysli**, nepoužívej skutečné osoby a
 Uprav soubor `index.php` ve své pracovní složce tak, aby platilo:
 
 1. Na začátku souboru jsou tři proměnné: `$companyName`, `$companyAddress` a `$companyDescription`.
+   Do každé přiřaď text přímo v uvozovkách, například `$town = 'Brno';`.
 2. Název firmy obsahuje znak `&` (například dva majitelé v názvu).
 3. Název je vypsaný v prvku s `id="company-name"`, adresa v `id="company-address"` a popis
    v `id="company-description"`.
@@ -33,8 +34,11 @@ tvém počítači, ne pro veřejný web.
 
 ## Jak si práci zkontroluješ
 
-Automatická kontrola zatím není. Otevři v prohlížeči **zobrazení zdrojového kódu** stránky
-(Ctrl+U, na Macu Option+Cmd+U) a ověř, že tam nevidíš žádné PHP a že se `&` v názvu zapsalo jako
-`&amp;`. Potom odškrtni body v záložce Splnění.
+V záložce **Testy** stiskni „Zkontrolovat řešení“. Kontrola tvůj soubor spustí. Do proměnných si přitom
+na zkoušku dosadí jiný text se znaky `<`, `&` a uvozovkami a ověří, že se na stránce ukáže přesně tak.
+Tvůj soubor nemění.
+
+Zdrojový kód stránky si v prohlížeči prohlédni i sám (Ctrl+U, na Macu Option+Cmd+U): neuvidíš v něm
+žádné PHP a `&` v názvu bude zapsaný jako `&amp;`.
 
 **Bonus:** přidej čtvrtou proměnnou s rokem založení a vypiš ji v patičce.

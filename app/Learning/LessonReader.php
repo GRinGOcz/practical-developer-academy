@@ -6,6 +6,8 @@ namespace Pda\Learning;
 
 use JsonException;
 use Pda\Infrastructure\SafePath;
+use Pda\Testing\InvalidSuite;
+use Pda\Testing\Suite;
 
 /**
  * Reads and validates one lesson directory. Used both when the catalog is checked and when
@@ -57,15 +59,24 @@ final class LessonReader
         [$starterDir, $entrypoint] = $this->workspace($directory, $manifest['workspace'] ?? null, $lessonId);
 
         $testSuiteVersion = null;
+        $testCases = [];
+        $profile = null;
         $runner = $manifest['runner'] ?? null;
         if (is_array($runner)) {
             if (!in_array($runner['profile'] ?? null, self::RUNNER_PROFILES, true)) {
                 $this->errors[] = "$lessonId: runner: nepovolený profile.";
             }
             $testSuiteVersion = $this->positiveInt($runner, 'testSuiteVersion', "$lessonId: runner");
-            if (SafePath::resolve($directory, $runner['cases'] ?? null) === null) {
-                $this->errors[] = "$lessonId: runner.cases: nepovolená cesta.";
+            if ($entrypoint === null) {
+                $this->errors[] = "$lessonId: runner potřebuje workspace s entrypointem.";
             }
+            $cases = $this->text($directory, $runner['cases'] ?? null, "$lessonId: runner.cases");
+            try {
+                $testCases = $cases === '' ? [] : Suite::parse($cases);
+            } catch (InvalidSuite $exception) {
+                $this->errors[] = "$lessonId: runner.cases: {$exception->getMessage()}";
+            }
+            $profile = is_string($runner['profile'] ?? null) ? $runner['profile'] : null;
         }
 
         $rules = is_array($manifest['completion'] ?? null) ? $manifest['completion'] : [];
@@ -100,6 +111,8 @@ final class LessonReader
             $starterDir,
             $entrypoint,
             $minutes,
+            $testCases,
+            $profile,
         );
     }
 

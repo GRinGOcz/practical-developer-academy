@@ -15,7 +15,7 @@ COPY docker/ports.conf /etc/apache2/ports.conf
 WORKDIR /app
 COPY --from=vendor /app/vendor vendor
 COPY app app
-COPY bin bin
+COPY bin/migrate bin/catalog bin/healthcheck bin/export bin/
 COPY config config
 COPY courses courses
 COPY database database

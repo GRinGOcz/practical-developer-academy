@@ -2,6 +2,8 @@
 /storage/
 /workspace/
 /.env
+/runtime/
+/installer/runtime/*
 /.phpunit.cache/
 /CLAUDE.md
 /CURRICULUM.md

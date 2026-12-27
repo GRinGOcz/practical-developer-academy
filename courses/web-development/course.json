@@ -3,7 +3,7 @@
   "id": "web-development",
   "title": "Vývoj webových aplikací",
   "language": "cs",
-  "version": 2,
+  "version": 3,
   "groups": [
     {"id": "00-setup", "stage": "setup", "title": "Vlastní vývojové prostředí a PHP server"},
     {"id": "01-php-basics", "stage": "study", "title": "Základy PHP v praxi"},

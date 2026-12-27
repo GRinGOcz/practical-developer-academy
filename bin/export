@@ -1,0 +1,34 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Pda\Infrastructure\Database;
+
+// Prints the student's data as JSON. Run inside the container by "bin/pda export".
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+try {
+    $config = require dirname(__DIR__) . '/config/app.php';
+    $pdo = Database::open($config->databasePath);
+    $tables = [
+        'profiles', 'lesson_progress', 'quiz_attempts', 'checklist_progress', 'hint_progress', 'workspaces',
+        'test_runs', 'test_results',
+    ];
+    $data = ['formatVersion' => 1, 'exportedAt' => gmdate('c')];
+    $pdo->beginTransaction();
+    foreach ($tables as $table) {
+        $statement = $pdo->query("SELECT * FROM $table");
+        $rows = $statement === false ? [] : $statement->fetchAll();
+        // Lease tokens are runtime secrets, not student data.
+        $data[$table] = array_map(
+            static fn (array $row): array => array_diff_key($row, ['lease_token' => 1, 'lease_expires_at' => 1]),
+            $rows,
+        );
+    }
+    $pdo->commit();
+    echo json_encode($data, JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE), "\n";
+} catch (Throwable $exception) {
+    fwrite(STDERR, 'Export selhal: ' . $exception->getMessage() . "\n");
+    exit(1);
+}

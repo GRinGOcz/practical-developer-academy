@@ -17,6 +17,8 @@ final readonly class Request
         public array $query = [],
         public array $post = [],
         public ?string $origin = null,
+        public string $body = '',
+        public ?string $runnerToken = null,
     ) {
     }
 
@@ -25,7 +27,7 @@ final readonly class Request
      * @param array<mixed> $query
      * @param array<mixed> $post
      */
-    public static function fromServer(array $server, array $query = [], array $post = []): self
+    public static function fromServer(array $server, array $query = [], array $post = [], string $body = ''): self
     {
         $value = static fn (string $key, string $default): string
             => is_string($server[$key] ?? null) ? $server[$key] : $default;
@@ -39,6 +41,8 @@ final readonly class Request
             $query,
             $post,
             isset($server['HTTP_ORIGIN']) ? $value('HTTP_ORIGIN', '') : null,
+            $body,
+            isset($server['HTTP_X_PDA_RUNNER_TOKEN']) ? $value('HTTP_X_PDA_RUNNER_TOKEN', '') : null,
         );
     }
 }

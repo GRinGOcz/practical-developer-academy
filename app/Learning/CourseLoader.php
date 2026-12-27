@@ -153,7 +153,8 @@ final class CourseLoader
 
         // Any change of lesson content must be visible in the course hash.
         $this->sources[$id] = serialize([$content->texts, $content->hints,
-            $content->questions, $content->checklist, $content->completion, $content->contentVersion]);
+            $content->questions, $content->checklist, $content->completion, $content->contentVersion,
+            $content->testCases, $content->testSuiteVersion]);
 
         /** @var string $path validated by SafePath */
         $path = $item['path'];

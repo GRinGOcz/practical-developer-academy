@@ -6,11 +6,12 @@ use Pda\Installer\Commands;
 use Pda\Installer\Diagnostics;
 use Pda\Installer\System;
 
+require_once dirname(__DIR__, 2) . '/runner/autoload.php';
 foreach (['System', 'Settings', 'Diagnostics', 'DesktopShortcut', 'Commands'] as $class) {
     require_once __DIR__ . "/$class.php";
 }
 
-return static function (string $command, bool $deleteData = false): int {
+return static function (string $command, bool $deleteData = false, ?string $argument = null): int {
     $system = new System(dirname(__DIR__, 2));
     $commands = new Commands($system);
 
@@ -31,8 +32,11 @@ return static function (string $command, bool $deleteData = false): int {
             'stop' => $commands->stop(),
             'status' => $commands->status(),
             'uninstall' => $commands->uninstall($deleteData),
+            'export' => $commands->export($argument),
             default => throw new InvalidArgumentException(
-                'Použití: php bin/pda install|start|open|stop|status|update|uninstall [--delete-data]|diagnostics',
+                'Použití (Windows: .\pda místo ./pda): '
+                . './pda install|start|open|stop|status|update|diagnostics|export [soubor]|'
+                    . 'uninstall [--delete-data]',
             ),
         };
 

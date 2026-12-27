@@ -1,0 +1,67 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Pda\Installer\Settings;
+use Pda\Runner\Daemon;
+use Pda\Runner\DockerSandbox;
+use Pda\Runner\Files;
+use Pda\Runner\HttpApi;
+use Pda\Runner\Runner;
+
+$root = dirname(__DIR__);
+require $root . '/runner/autoload.php';
+require $root . '/installer/common/Settings.php';
+
+$daemon = new Daemon($root);
+$arguments = $_SERVER['argv'] ?? [];
+
+try {
+    switch ($arguments[1] ?? 'run') {
+        case 'start':
+            $daemon->start(__FILE__);
+            break;
+        case 'stop':
+            $daemon->stop();
+            break;
+        case 'status':
+            echo $daemon->isRunning() ? "Runner běží.\n" : "Runner neběží.\n";
+            exit($daemon->isRunning() ? 0 : 1);
+        case 'run':
+            $settings = new Settings($root . '/.env');
+            // Environment variables win over .env, which lets a second test installation run.
+            $setting = static function (string $key, string $default) use ($settings): string {
+                $value = getenv($key);
+
+                return is_string($value) && $value !== '' ? $value : ($settings->value($key) ?? $default);
+            };
+            $token = $setting('PDA_RUNNER_TOKEN', '');
+            if ($token === '') {
+                throw new RuntimeException('V souboru .env chybí token runneru. Spusťte: ./pda start (Windows: .\pda start)');
+            }
+            $daemon->serve(static function (string $temporaryDir, string $label) use ($root, $setting, $token): Closure {
+                $sandbox = new DockerSandbox($temporaryDir, $label);
+                $sandbox->removeLeftovers();
+                foreach (glob($temporaryDir . '/*') ?: [] as $leftover) {
+                    is_dir($leftover) ? Files::delete($leftover) : unlink($leftover);
+                }
+                $runner = new Runner(
+                    new HttpApi((int) $setting('PDA_PORT', '8080'), $token),
+                    $sandbox,
+                    $root . '/courses',
+                    $setting('PDA_WORKSPACE_DIR', $root . '/workspace'),
+                    $temporaryDir,
+                );
+
+                return $runner->runOnce(...);
+            });
+            break;
+        default:
+            fwrite(STDERR, "Použití: php bin/runner run|start|stop|status\n");
+            exit(2);
+    }
+} catch (Throwable $exception) {
+    fwrite(STDERR, $exception->getMessage() . "\n");
+    exit(1);
+}

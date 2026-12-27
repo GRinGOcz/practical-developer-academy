@@ -18,6 +18,7 @@ use Pda\Learning\LessonReader;
 use Pda\Learning\MarkdownRenderer;
 use Pda\Progress\StudyRepository;
 use Pda\Progress\StudyService;
+use Pda\Testing\TestRunRepository;
 use Pda\Workspace\WorkspaceService;
 use RuntimeException;
 
@@ -30,6 +31,7 @@ final readonly class LessonController
         'assignment' => 'Zadání',
         'hints' => 'Nápovědy',
         'quiz' => 'Otázky',
+        'tests' => 'Testy',
         'completion' => 'Splnění',
     ];
 
@@ -40,6 +42,10 @@ final readonly class LessonController
         'saved' => 'Uloženo.',
         'ready' => 'Pracovní složka je připravená.',
         'copied' => 'Vytvořena nová čistá kopie. Dřívější složka zůstala beze změny.',
+        'queued' => 'Kontrola je zařazená.',
+        'cancelling' => 'Požádal jsem o zrušení kontroly.',
+        'no-runner' => 'Runner není spuštěný. Spusťte ho příkazem ./pda start (Windows: .\pda start).',
+        'no-workspace' => 'Nejdřív si v záložce Zadání připravte pracovní složku.',
         'workspace-failed' => 'Pracovní složku se nepodařilo vytvořit. Zkontrolujte oprávnění ke složce '
             . 'workspace a spusťte php bin/diagnostics.',
         'completed' => 'Lekce dokončena.',
@@ -53,6 +59,7 @@ final readonly class LessonController
         private MarkdownRenderer $markdown,
         private StudyRepository $repository,
         private StudyService $study,
+        private TestRunRepository $runs,
         private WorkspaceService $workspaces,
         private View $view,
         private Csrf $csrf,
@@ -79,8 +86,12 @@ final readonly class LessonController
         }
 
         $content = $this->content($courseId, $lesson);
+        $tabs = self::TABS;
+        if ($content->testCases === []) {
+            unset($tabs['tests']);
+        }
         $tab = $request->query['tab'] ?? 'theory';
-        if (!is_string($tab) || !isset(self::TABS[$tab])) {
+        if (!is_string($tab) || !isset($tabs[$tab])) {
             throw new HttpError(404);
         }
         $notice = $request->query['notice'] ?? null;
@@ -89,7 +100,7 @@ final readonly class LessonController
         return $this->view->render('lessons/detail.latte', $params + [
             'content' => $content,
             'tab' => $tab,
-            'tabs' => self::TABS,
+            'tabs' => $tabs,
             'notice' => is_string($notice) ? (self::NOTICES[$notice] ?? null) : null,
             'token' => $this->csrf->token(),
             'action' => "/courses/$courseId/lessons/$lessonId",
@@ -124,6 +135,8 @@ final readonly class LessonController
             'quiz' => $this->quiz($courseId, $lessonId, $content, $list('answers')),
             'checklist' => $this->checklist($courseId, $lessonId, $content, $list('items')),
             'hint' => $this->hint($courseId, $lessonId, $content),
+            'test' => $this->test($courseId, $lessonId, $content),
+            'test-cancel' => $this->cancelTest($courseId, $lessonId),
             'workspace' => $this->workspace($courseId, $lesson, $content, copy: false),
             'workspace-copy' => $this->workspace($courseId, $lesson, $content, copy: true),
             'complete' => ['completion', $this->study->complete($courseId, $lessonId, $content)
@@ -161,6 +174,16 @@ final readonly class LessonController
                 return [
                     'hints' => array_map($html, array_values($revealed)),
                     'hasMoreHints' => count($revealed) < count($content->hints),
+                ];
+            case 'tests':
+                $history = $this->runs->history($courseId, $lessonId, 10, time());
+                $latest = $history[0] ?? null;
+                return [
+                    'latest' => $latest,
+                    'results' => $latest === null ? [] : $this->runs->results($latest['id']),
+                    'history' => $history,
+                    'runnerAlive' => $this->runs->isRunnerAlive(time()),
+                    'hasWorkspace' => $this->workspaces->recorded($courseId, $lessonId) !== null,
                 ];
             case 'quiz':
                 return [
@@ -226,6 +249,57 @@ final readonly class LessonController
         $this->study->saveChecklist($courseId, $lessonId, $content, $items);
 
         return ['completion', 'saved'];
+    }
+
+    /** @return array{string, string} */
+    private function test(string $courseId, string $lessonId, LessonContent $content): array
+    {
+        if ($content->runnerProfile === null || $content->testSuiteVersion === null) {
+            throw new HttpError(404);
+        }
+        $workspace = $this->workspaces->recorded($courseId, $lessonId);
+        if ($workspace === null) {
+            return ['tests', 'no-workspace'];
+        }
+        // Without a runner the check would only wait and fail; say so instead of queueing it.
+        if (!$this->runs->isRunnerAlive(time())) {
+            return ['tests', 'no-runner'];
+        }
+        $this->repository->touch($courseId, $lessonId);
+        $this->runs->enqueue(
+            $courseId,
+            $lessonId,
+            $workspace,
+            $content->contentVersion,
+            $content->testSuiteVersion,
+            $content->runnerProfile,
+            time(),
+        );
+
+        return ['tests', 'queued'];
+    }
+
+    /** @return array{string, string} */
+    private function cancelTest(string $courseId, string $lessonId): array
+    {
+        $latest = $this->runs->history($courseId, $lessonId, 1, time())[0] ?? null;
+        if ($latest !== null) {
+            $this->runs->cancel($latest['id'], time());
+        }
+
+        return ['tests', 'cancelling'];
+    }
+
+    /** Polled by the page while a check is unfinished. */
+    public function runStatus(string $runId): Response
+    {
+        $this->runs->history(null, null, 1, time());
+        $run = $this->runs->find($runId) ?? throw new HttpError(404);
+
+        return new Response(200, json_encode(['status' => $run['status']], JSON_THROW_ON_ERROR), [
+            'Content-Type' => 'application/json',
+            'Cache-Control' => 'no-store',
+        ]);
     }
 
     /** @return array{string, null} */

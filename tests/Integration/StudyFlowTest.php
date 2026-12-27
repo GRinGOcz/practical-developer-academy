@@ -4,78 +4,16 @@ declare(strict_types=1);
 
 namespace Pda\Tests\Integration;
 
-use LogicException;
-use Pda\Application;
-use Pda\Http\Kernel;
 use Pda\Http\Request;
-use Pda\Http\Response;
-use Pda\Infrastructure\Config;
+use Pda\Testing\TestRunRepository;
 use Pda\Infrastructure\Database;
-use Pda\Infrastructure\Migrator;
-use Pda\Learning\CatalogSync;
-use Pda\Learning\CourseLoader;
-use Pda\Tests\TemporaryDirectory;
+use Pda\Tests\LessonApp;
 use PHPUnit\Framework\TestCase;
 
 /** The pilot lesson from first visit to completion, through the HTTP layer. */
 final class StudyFlowTest extends TestCase
 {
-    use TemporaryDirectory {
-        setUp as createDirectory;
-        tearDown as removeDirectory;
-    }
-
-    private const LESSON = '/courses/web-development/lessons/web-001';
-
-    private Config $config;
-    private ?Kernel $kernel = null;
-
-    private function kernel(): Kernel
-    {
-        return $this->kernel ?? throw new LogicException('The kernel is created in setUp().');
-    }
-
-    protected function tearDown(): void
-    {
-        // Windows cannot delete the database while a connection holds it open.
-        $this->kernel = null;
-        gc_collect_cycles();
-        $this->removeDirectory();
-    }
-
-    protected function setUp(): void
-    {
-        $this->createDirectory();
-        $root = dirname(__DIR__, 2);
-        $this->config = Config::fromEnvironment($root, [
-            'PDA_STORAGE_DIR' => $this->tmp . '/storage',
-            'PDA_WORKSPACE_DIR' => $this->tmp . '/moje práce',
-        ]);
-        $pdo = Database::open($this->config->databasePath);
-        (new Migrator($pdo, $root . '/database/migrations'))->migrate();
-        $pdo->exec("INSERT INTO profiles VALUES (1, 'Student', 'now')");
-        (new CatalogSync($pdo))->sync((new CourseLoader())->load($root . '/courses/web-development'));
-        $this->kernel = Application::kernel($this->config);
-    }
-
-    private function get(string $tab): string
-    {
-        $response = $this->kernel()->handle(new Request('GET', self::LESSON, 'localhost', ['tab' => $tab]));
-        self::assertSame(200, $response->status);
-
-        return $response->body;
-    }
-
-    /** @param array<mixed> $data */
-    private function post(string $action, array $data = [], ?string $origin = 'http://localhost'): Response
-    {
-        preg_match('/name="token" value="([0-9a-f]{64})"/', $this->get('theory'), $match);
-        $data += ['token' => $match[1] ?? ''];
-
-        return $this->kernel()->handle(
-            new Request('POST', self::LESSON . "/$action", 'localhost', [], $data, $origin),
-        );
-    }
+    use LessonApp;
 
     /** @return array<string, list<string>> */
     private function correctAnswers(): array
@@ -101,15 +39,27 @@ final class StudyFlowTest extends TestCase
         $this->post('quiz', ['answers' => ['where-runs' => ['browser']] + $this->correctAnswers()]);
         self::assertStringContainsString('2 z 3', $this->get('quiz'));
         $this->post('quiz', ['answers' => $this->correctAnswers()]);
-        $this->post('checklist', ['items' => ['runs', 'variables', 'ids', 'escaped', 'bonus', 'made-up']]);
+        $this->post('checklist', ['items' => ['runs', 'bonus', 'made-up']]);
         self::assertStringContainsString('notice=incomplete', $this->post('complete')->headers['Location']);
 
-        $this->post('checklist', ['items' => ['runs', 'variables', 'ids', 'escaped', 'comment']]);
+        $this->post('checklist', ['items' => ['runs', 'source']]);
+        // Everything else is done, but the automatic check has not passed yet.
+        self::assertStringContainsString('notice=incomplete', $this->post('complete')->headers['Location']);
+        $this->recordPassedRun();
         $response = $this->post('complete');
 
         self::assertSame(303, $response->status);
         self::assertStringContainsString('notice=completed', $response->headers['Location']);
         self::assertStringContainsString('Dokončeno', $this->get('completion'));
+    }
+
+    private function recordPassedRun(): void
+    {
+        $runs = new TestRunRepository(Database::open($this->config->databasePath));
+        $runs->enqueue('web-development', 'web-001', 'web-development/web-001', 2, 1, 'php-basic', time());
+        $run = $runs->claim(time());
+        self::assertNotNull($run);
+        $runs->finish($run['id'], 'passed', '', [], time());
     }
 
     public function testSkippingIsNotCompletionAndStudyingResumes(): void

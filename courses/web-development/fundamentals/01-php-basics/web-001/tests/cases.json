@@ -1,0 +1,97 @@
+{
+  "cases": [
+    {
+      "id": "syntax",
+      "label": "Soubor nemá syntaktickou chybu",
+      "required": true,
+      "check": "lint",
+      "feedback": "Přečtěte si hlášku: uvádí řádek. Zkontrolujte středníky a uvozovky na něm i nad ním."
+    },
+    {
+      "id": "clean",
+      "label": "Stránka se vykoná bez chyb a varování",
+      "required": true,
+      "check": "runs-cleanly",
+      "feedback": "Hláška říká, co PHP vadí. Nejčastěji jde o překlep v názvu proměnné."
+    },
+    {
+      "id": "name-filled",
+      "label": "Název firmy je vyplněný",
+      "required": true,
+      "check": "element-filled",
+      "element": "company-name",
+      "placeholder": "Doplň",
+      "feedback": "Prvek s id=\"company-name\" má obsahovat váš vlastní text."
+    },
+    {
+      "id": "name-variable",
+      "label": "Název firmy pochází z proměnné $companyName a je escapovaný",
+      "required": true,
+      "check": "variable-controls",
+      "variable": "companyName",
+      "element": "company-name",
+      "feedback": "Ulož text do $companyName v uvozovkách a v HTML ho vypiš přes htmlspecialchars()."
+    },
+    {
+      "id": "address-filled",
+      "label": "Adresa je vyplněný",
+      "required": true,
+      "check": "element-filled",
+      "element": "company-address",
+      "placeholder": "Doplň",
+      "feedback": "Prvek s id=\"company-address\" má obsahovat váš vlastní text."
+    },
+    {
+      "id": "address-variable",
+      "label": "Adresa pochází z proměnné $companyAddress a je escapovaný",
+      "required": true,
+      "check": "variable-controls",
+      "variable": "companyAddress",
+      "element": "company-address",
+      "feedback": "Ulož text do $companyAddress v uvozovkách a v HTML ho vypiš přes htmlspecialchars()."
+    },
+    {
+      "id": "description-filled",
+      "label": "Popis je vyplněný",
+      "required": true,
+      "check": "element-filled",
+      "element": "company-description",
+      "placeholder": "Doplň",
+      "feedback": "Prvek s id=\"company-description\" má obsahovat váš vlastní text."
+    },
+    {
+      "id": "description-variable",
+      "label": "Popis pochází z proměnné $companyDescription a je escapovaný",
+      "required": true,
+      "check": "variable-controls",
+      "variable": "companyDescription",
+      "element": "company-description",
+      "feedback": "Ulož text do $companyDescription v uvozovkách a v HTML ho vypiš přes htmlspecialchars()."
+    },
+    {
+      "id": "ampersand",
+      "label": "Název firmy obsahuje znak &",
+      "required": true,
+      "check": "element-contains",
+      "element": "company-name",
+      "text": "&",
+      "feedback": "Přidej do názvu znak &, třeba mezi dvě jména."
+    },
+    {
+      "id": "title",
+      "label": "Titulek stránky je stejný jako název",
+      "required": true,
+      "check": "title-equals",
+      "element": "company-name",
+      "feedback": "Vypiš stejnou proměnnou i mezi <title> a </title>."
+    },
+    {
+      "id": "comment",
+      "label": "PHP část má vlastní komentář",
+      "required": true,
+      "check": "has-comment",
+      "placeholder": "Sem doplň",
+      "feedback": "Napiš v PHP části vlastní komentář začínající //."
+    }
+  ]
+}

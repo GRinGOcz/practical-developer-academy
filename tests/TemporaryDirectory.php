@@ -23,6 +23,10 @@ trait TemporaryDirectory
 
     protected function tearDown(): void
     {
+        // A test skipped in setUp() never created it.
+        if ($this->tmp === '') {
+            return;
+        }
         $iterator = new RecursiveIteratorIterator(
             new RecursiveDirectoryIterator($this->tmp, FilesystemIterator::SKIP_DOTS),
             RecursiveIteratorIterator::CHILD_FIRST,

@@ -18,6 +18,7 @@ final readonly class Config
         public DateTimeZone $timezone,
         public string $workspaceDir,
         public string $workspaceDisplayDir,
+        public ?string $runnerToken,
     ) {
     }
 
@@ -51,6 +52,8 @@ final readonly class Config
             $workspaceDir,
             // In a container the folder is mounted from the host; the student needs the host path.
             $value('PDA_WORKSPACE_HOST_PATH', $workspaceDir),
+            // Without a long enough token the runner API stays closed.
+            strlen($value('PDA_RUNNER_TOKEN', '')) >= 32 ? $value('PDA_RUNNER_TOKEN', '') : null,
         );
     }
 }

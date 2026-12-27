@@ -36,6 +36,22 @@ jobs:
           echo "::error title=PHPUnit::exit $status%0A$encoded"
           exit "$status"
       - run: php bin/catalog validate
+      - name: Portable PHP (Linux, macOS)
+        if: runner.os != 'Windows'
+        run: |
+          PDA_PHP=bundled PDA_ASSUME_YES=1 PDA_BOOTSTRAP_ONLY=1 sh installer/${{ runner.os == 'macOS' && 'macos' || 'linux' }}/install.sh
+          ./pda help
+      - name: Portable PHP (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        env:
+          PDA_PHP: bundled
+          PDA_ASSUME_YES: '1'
+          PDA_BOOTSTRAP_ONLY: '1'
+        run: |
+          powershell -ExecutionPolicy Bypass -File installer\windows\install.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\pda.cmd help
 
   container:
     strategy:
@@ -45,10 +61,15 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
-      # The runner's own PHP is older than the installer requires.
+      # Only for Composer and PHPUnit. The academy itself is installed with its portable PHP.
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-      - run: sh installer/linux/install.sh
-      - run: php bin/diagnostics
-      - run: php bin/pda uninstall
+      - run: PDA_PHP=bundled PDA_ASSUME_YES=1 sh installer/linux/install.sh
+      - run: ./pda diagnostics
+      - run: runtime/php/php tests/E2E/run.php
+      - name: Sandbox security boundary
+        run: |
+          composer install --no-interaction --prefer-dist
+          PDA_DOCKER_TESTS=1 vendor/bin/phpunit tests/Integration/DockerSandboxTest.php
+      - run: ./pda uninstall

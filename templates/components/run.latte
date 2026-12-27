@@ -1,0 +1,2 @@
+<span class="status status-{$run['status']}">{=['queued' => 'Čeká na spuštění', 'running' => 'Probíhá', 'passed' => 'Prošlo', 'failed' => 'Neprošlo', 'error' => 'Chyba prostředí', 'timeout' => 'Překročen čas', 'cancelled' => 'Zrušeno'][$run['status']]}</span>
+{$run['queued_at']|localtime}{if $run['required_total']}, povinné {$run['required_passed']}/{$run['required_total']}{/if}

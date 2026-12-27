@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pda\Http;
 
 use Pda\Infrastructure\Logger;
+use Pda\Testing\RunnerApi;
 use Throwable;
 
 final readonly class Kernel
@@ -21,8 +22,12 @@ final readonly class Kernel
         'Cross-Origin-Opener-Policy' => 'same-origin',
     ];
 
-    public function __construct(private Router $router, private View $view, private Logger $logger)
-    {
+    public function __construct(
+        private Router $router,
+        private View $view,
+        private Logger $logger,
+        private RunnerApi $runnerApi,
+    ) {
     }
 
     public function handle(Request $request): Response
@@ -32,7 +37,10 @@ final readonly class Kernel
             if (!in_array($hostName, self::ALLOWED_HOSTS, true)) {
                 throw new HttpError(421);
             }
-            $response = $this->router->dispatch($request);
+            // The runner authenticates with its own token, not with the form protection.
+            $response = str_starts_with($request->path, '/internal/')
+                ? $this->runnerApi->handle($request, time())
+                : $this->router->dispatch($request);
         } catch (HttpError $error) {
             $response = $this->errorResponse($error->status)->withHeaders($error->headers);
         } catch (Throwable $exception) {

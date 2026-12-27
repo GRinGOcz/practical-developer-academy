@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Pda\Installer;
 
+use Pda\Runner\DockerSandbox;
+use Pda\Runner\SandboxFailure;
+
 /**
  * @phpstan-type Check array{name: string, ok: bool, detail: string}
  */
@@ -22,11 +25,14 @@ final readonly class Diagnostics
      */
     public function prerequisites(): array
     {
+        $required = ['dom', 'json', 'mbstring', 'tokenizer'];
+        $missing = array_filter($required, fn (string $extension): bool => !extension_loaded($extension));
         $checks = [$this->check(
             'PHP na tomto počítači',
-            version_compare(PHP_VERSION, '8.4.1', '>='),
+            version_compare((string) phpversion(), '8.4.1', '>=') && $missing === [],
             PHP_VERSION . ' (' . php_uname('s') . ' ' . php_uname('m') . ')',
-            'Je potřeba PHP 8.4.1 nebo novější.',
+            'Je potřeba PHP 8.4.1 nebo novější s rozšířeními dom, json, mbstring a tokenizer.'
+                . ($missing === [] ? '' : ' Chybí: ' . implode(', ', $missing) . '.'),
         )];
 
         [$code, $version] = $this->system->capture(['docker', '--version']);
@@ -85,7 +91,7 @@ final readonly class Diagnostics
             $healthy,
             "http://127.0.0.1:$port",
             $this->system->isPortFree($port)
-                ? 'Aplikace neběží. Spusťte: php bin/pda start'
+                ? 'Aplikace neběží. Spusťte: ./pda start (Windows: .\pda start)'
                 : "Port $port používá jiný program, nebo aplikace neodpovídá. Log: docker compose logs app",
         );
 
@@ -99,7 +105,35 @@ final readonly class Diagnostics
             );
         }
 
+        $checks[] = $this->sandboxCheck();
+        $checks[] = $this->check(
+            'Runner (automatická kontrola)',
+            $this->system->capture([PHP_BINARY, $this->system->rootDir . '/bin/runner', 'status'])[0] === 0,
+            'běží',
+            'Runner neběží. Spusťte: ./pda start (Windows: .\pda start)',
+        );
+
         return $checks;
+    }
+
+    /** A real run with the same restrictions that student code gets. */
+    /** @return Check */
+    private function sandboxCheck(): array
+    {
+        $sandbox = new DockerSandbox(sys_get_temp_dir(), 'diagnostics');
+        try {
+            $result = $sandbox->run($this->system->rootDir . '/courses', ['-r', 'echo "ready";'], fn (): bool => false);
+            $ok = $result->stdout === 'ready';
+        } catch (SandboxFailure) {
+            $ok = false;
+        }
+
+        return $this->check(
+            'Testovací kontejner',
+            $ok,
+            'spustil se bez sítě a s omezeními',
+            'Kontejner pro kontrolu se nespustil. Spusťte: ./pda update (Windows: .\pda update)',
+        );
     }
 
     /** @return Check */

@@ -1,0 +1,17 @@
+{layout '../layouts/main.latte'}
+{block title}Testy{/block}
+{block content}
+<h1>Testy</h1>
+<p n:if="!$runnerAlive" class="notice">Runner není spuštěný. Spusťte ho příkazem <code>./pda start</code> (Windows: <code>.\pda start</code>) ve složce akademie.</p>
+{if $history === []}
+    <p>Zatím jste nespustili žádnou kontrolu. Najdete ji v lekci v záložce Testy.</p>
+{else}
+    <ul class="results">
+        <li n:foreach="$history as $run">
+            {var $lesson = $lessons[$run['lesson_id']]}
+            <a n:if="$lesson" href="/courses/{$run['course_id']}/lessons/{$run['lesson_id']}?tab=tests">{$lesson['number']} {$lesson['title']}</a>
+            <div>{include '../components/run.latte', run: $run}</div>
+        </li>
+    </ul>
+{/if}
+{/block}

@@ -21,7 +21,11 @@ ini_set('display_errors', '0');
 
 try {
     $config = require dirname(__DIR__) . '/config/app.php';
-    $request = Request::fromServer($_SERVER, $_GET, $_POST);
+    // Only the runner API reads a raw body; anything longer than its limit is refused there.
+    $body = str_starts_with((string) ($_SERVER['REQUEST_URI'] ?? ''), '/internal/')
+        ? (string) file_get_contents('php://input', length: 600_000)
+        : '';
+    $request = Request::fromServer($_SERVER, $_GET, $_POST, $body);
     Application::kernel($config)->handle($request)->send($request->method !== 'HEAD');
 } catch (Throwable $exception) {
     // Configuration or database is unusable; there is nothing to render a page with.
