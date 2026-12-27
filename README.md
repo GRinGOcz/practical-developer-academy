@@ -11,10 +11,10 @@ jeden profil, `php-basic` (jedna PHP stránka bez databáze a sítě).
 
 | Ověřeno | Neověřeno |
 |---|---|
-| Linux (CachyOS, x86-64): instalace, kontrola řešení od kliknutí po výsledek, export, odinstalace | instalace a kontrola v Dockeru na Windows a macOS |
-| Linux: instalace s přibaleným PHP, příprava PHP i na Alpine bez PHP | ostatní distribuce, rootless Docker |
-| CI (poslední zveřejněná verze): testy PHP 8.4 a 8.5 na Linuxu (x86-64, ARM64), Windows (x86-64) a macOS (Intel, Apple Silicon) | runner a přibalené PHP na Windows, macOS a ARM64, dokud neproběhne CI |
-| Záložka Testy v Chromiu (desktop, 360 px) | ostatní prohlížeče, Windows ARM64 |
+| Linux (CachyOS, x86-64): instalace, kontrola řešení, export, odinstalace | instalace a kontrola v Dockeru na Windows a macOS |
+| CI: instalace s přibaleným PHP a celá kontrola řešení na Ubuntu x86-64 a ARM64 | spuštění runneru na pozadí na Windows a macOS |
+| CI: testy PHP 8.4 a 8.5 a příprava přibaleného PHP na Linuxu (x86-64, ARM64), Windows (x86-64) a macOS (Intel, Apple Silicon) | Windows ARM64, ostatní distribuce, rootless Docker |
+| Záložka Testy v Chromiu (desktop, 360 px) | ostatní prohlížeče |
 
 Výsledky CI jsou na GitHubu v záložce Actions. CI na Windows a macOS nemá Docker pro linuxové
 kontejnery, zkouší tam jen PHP kód a přípravu PHP. Windows EXE instalátor chybí.
