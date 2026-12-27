@@ -11,10 +11,13 @@ splnění zadání potvrzuje student sám.
 
 | Ověřeno | Neověřeno |
 |---|---|
-| Linux (CachyOS, x86-64): instalace, start, stop, aktualizace, odinstalace | Windows, macOS, ARM64 |
-| Celý průchod pilotní lekcí v Chromiu (desktop, 360 px, světlý i tmavý režim) | ostatní prohlížeče, ostatní distribuce, rootless Docker |
+| Linux (CachyOS, x86-64): instalace, start, stop, aktualizace, odinstalace | instalace a běh v Dockeru na Windows a macOS |
+| CI: instalace, diagnostika a odinstalace na Ubuntu x86-64 a ARM64 | ostatní distribuce, rootless Docker |
+| CI: testy PHP 8.4 a 8.5 na Linuxu (x86-64, ARM64), Windows (x86-64) a macOS (Intel, Apple Silicon) | Windows ARM64 |
+| Celý průchod pilotní lekcí v Chromiu (desktop, 360 px, světlý i tmavý režim) | ostatní prohlížeče |
 
-CI konfigurace je v `.github/workflows/ci.yml`; výsledky jsou na GitHubu v záložce Actions. Windows EXE instalátor chybí.
+Výsledky CI jsou na GitHubu v záložce Actions. CI na Windows a macOS zkouší jen PHP kód, ne instalaci.
+Windows EXE instalátor chybí.
 
 ## Instalace
 
