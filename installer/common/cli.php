@@ -15,7 +15,14 @@ return static function (string $command, bool $deleteData = false, ?string $argu
     $system = new System(dirname(__DIR__, 2));
     $commands = new Commands($system);
 
+    $usage = 'Použití (Windows: .\pda místo ./pda): '
+        . './pda install|start|open|stop|status|update|diagnostics|export [soubor]|uninstall [--delete-data]';
+
     try {
+        if ($command === 'help') {
+            echo $usage, "\n";
+            return 0;
+        }
         if ($command === 'diagnostics') {
             $checks = (new Diagnostics($system))->report();
             foreach ($checks as $check) {
@@ -33,11 +40,7 @@ return static function (string $command, bool $deleteData = false, ?string $argu
             'status' => $commands->status(),
             'uninstall' => $commands->uninstall($deleteData),
             'export' => $commands->export($argument),
-            default => throw new InvalidArgumentException(
-                'Použití (Windows: .\pda místo ./pda): '
-                . './pda install|start|open|stop|status|update|diagnostics|export [soubor]|'
-                    . 'uninstall [--delete-data]',
-            ),
+            default => throw new InvalidArgumentException($usage),
         };
 
         return 0;

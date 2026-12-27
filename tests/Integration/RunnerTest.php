@@ -11,6 +11,7 @@ use Pda\Runner\Execution;
 use Pda\Runner\Runner;
 use Pda\Runner\Sandbox;
 use Pda\Runner\SandboxFailure;
+use Pda\Runner\Snapshot;
 use Pda\Testing\TestRunRepository;
 use Pda\Tests\LessonApp;
 use Pda\Tests\Support\KernelApi;
@@ -83,7 +84,7 @@ final class RunnerTest extends TestCase
         $solved = $this->request(PassingPage::CODE);
         $this->runner(new LocalSandbox())->runOnce();
 
-        self::assertSame('passed', $this->runState($solved), (string) print_r($this->runs()->results($solved), true));
+        self::assertSame('passed', $this->runState($solved), (string) print_r($this->runs()->find($solved), true));
         self::assertSame(PassingPage::CODE, file_get_contents($this->file()), 'The check must not change the work.');
         self::assertSame([], glob($this->tmp . '/runs/*'), 'The snapshot is removed.');
         self::assertStringContainsString('sha256:', (string) ($this->runs()->find($solved)['source_hash'] ?? ''));
@@ -212,6 +213,16 @@ final class RunnerTest extends TestCase
 
         self::assertSame('error', $this->runState($run));
         self::assertStringContainsString('odkaz', (string) ($this->runs()->find($run)['summary'] ?? ''));
+    }
+
+    /** On Windows the runner's own temporary directory mixes both kinds of slashes. */
+    public function testSnapshotAcceptsASourcePathThatIsNotCanonical(): void
+    {
+        $this->writeFile('source/sub/a.php', '<?php');
+
+        (new Snapshot())->copy($this->tmp . '/./source', $this->tmp . '/copy');
+
+        self::assertFileExists($this->tmp . '/copy/sub/a.php');
     }
 
     public function testInternalApiNeedsTheTokenAndRefusesBrowsers(): void

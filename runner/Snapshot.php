@@ -21,11 +21,13 @@ final class Snapshot
     public const MAX_BYTES = 32 * 1024 * 1024;
 
     /**
-     * @param string $source canonical path of the workspace
+     * @param string $source a folder the caller has already confined to an allowed root
      * @return string hash of names and contents
      */
     public function copy(string $source, string $destination): string
     {
+        // Each entry is compared with its real path below, so the starting point must be one too.
+        $source = realpath($source) ?: throw new RuntimeException('Pracovní složka neexistuje.');
         $this->directory($destination);
         $filter = new RecursiveCallbackFilterIterator(
             new RecursiveDirectoryIterator($source, FilesystemIterator::SKIP_DOTS),

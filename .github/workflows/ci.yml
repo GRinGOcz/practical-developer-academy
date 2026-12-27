@@ -37,12 +37,13 @@ jobs:
           exit "$status"
       - run: php bin/catalog validate
       - name: Portable PHP (Linux, macOS)
-        if: runner.os != 'Windows'
+        # Report this even when the tests above failed.
+        if: ${{ !cancelled() && runner.os != 'Windows' }}
         run: |
           PDA_PHP=bundled PDA_ASSUME_YES=1 PDA_BOOTSTRAP_ONLY=1 sh installer/${{ runner.os == 'macOS' && 'macos' || 'linux' }}/install.sh
           ./pda help
       - name: Portable PHP (Windows)
-        if: runner.os == 'Windows'
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
         shell: powershell
         env:
           PDA_PHP: bundled
