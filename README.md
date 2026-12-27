@@ -80,5 +80,5 @@ Konfigurace přes proměnné prostředí: `PDA_APP_ENV` (`production`/`developme
 
 Osnova je v `courses/web-development/course.json`. Lekce se stavem `ready` musí mít `path` k adresáři
 s `lesson.json` a soubory `theory`, `examples`, `assignment`, `hints`, `summary`
-(formát viz PROJECT_SPEC.md § 8.2; `runner` navíc vyžaduje `testSuiteVersion`). Zobrazení obsahu lekce
-přijde ve fázi 2.
+(přesná pravidla kontroluje `app/Learning/CourseLoader.php`; sekce `runner` navíc vyžaduje
+`testSuiteVersion`). Zobrazení obsahu lekce přijde ve fázi 2.
