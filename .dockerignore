@@ -1,0 +1,9 @@
+.git
+.env
+vendor
+storage
+workspace
+tests
+installer
+docs
+*.md

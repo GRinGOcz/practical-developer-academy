@@ -1,0 +1,25 @@
+{layout '../layouts/main.latte'}
+{block title}{$lesson['number']} {$lesson['title']}{/block}
+{block content}
+<p class="context">{$lesson['group_title']} · lekce {$lesson['number']}</p>
+<h1>{$lesson['title']}</h1>
+<p>{include '../components/status.latte', status: $lesson['status']}</p>
+
+{if $lesson['status'] === 'planned'}
+    <p class="notice">Tato lekce je zatím jen v osnově. Výklad, zadání ani testy ještě neexistují.</p>
+{else}
+    <p class="notice">Obsah lekce je v katalogu připravený, tato verze aplikace ho ale ještě neumí zobrazit.</p>
+{/if}
+
+<h2>Plánovaný výsledek</h2>
+<p>{$lesson['summary']}</p>
+
+{if $prerequisites !== []}
+    <h2>Doporučené předpoklady</h2>
+    <ul>
+        <li n:foreach="$prerequisites as $item">
+            <a href="/courses/{$course['id']}/lessons/{$item['id']}">{$item['number']} {$item['title']}</a>
+        </li>
+    </ul>
+{/if}
+{/block}

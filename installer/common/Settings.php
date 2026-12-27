@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Pda\Installer;
+
+use RuntimeException;
+
+/** The .env file read by Docker Compose. Existing lines are never rewritten. */
+final readonly class Settings
+{
+    public const DEFAULT_PORT = 8080;
+
+    public function __construct(private string $path)
+    {
+    }
+
+    public function port(): ?int
+    {
+        $contents = is_file($this->path) ? (string) file_get_contents($this->path) : '';
+        if (preg_match('/^PDA_PORT=(\d{1,5})\s*$/m', $contents, $matches) !== 1) {
+            return null;
+        }
+        $port = (int) $matches[1];
+        if ($port < 1024 || $port > 65535) {
+            throw new RuntimeException('PDA_PORT v souboru .env musí být číslo od 1024 do 65535.');
+        }
+
+        return $port;
+    }
+
+    public function savePort(int $port): void
+    {
+        $contents = is_file($this->path) ? (string) file_get_contents($this->path) : '';
+        if ($contents !== '' && !str_ends_with($contents, "\n")) {
+            $contents .= "\n";
+        }
+        if (file_put_contents($this->path, $contents . "PDA_PORT=$port\n") === false) {
+            throw new RuntimeException('Nelze zapsat soubor .env. Zkontrolujte oprávnění k adresáři aplikace.');
+        }
+    }
+}

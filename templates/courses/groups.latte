@@ -1,0 +1,17 @@
+{layout '../layouts/main.latte'}
+{block title}{$title}{/block}
+{block content}
+<h1>{$title}</h1>
+<p>Lekce se štítkem „Plánováno“ zatím nemají obsah ani kontrolu řešení.</p>
+
+<details n:foreach="$groups as $group" class="group" open={$iterator->isFirst()}>
+    <summary>{$group['title']}</summary>
+    <ol class="lesson-list">
+        <li n:foreach="$group['lessons'] as $lesson">
+            <span class="lesson-number">{$lesson['number']}</span>
+            <a href="/courses/{$course['id']}/lessons/{$lesson['id']}">{$lesson['title']}</a>
+            {include '../components/status.latte', status: $lesson['status']}
+        </li>
+    </ol>
+</details>
+{/block}

@@ -1,0 +1,13 @@
+parameters:
+    level: 8
+    paths:
+        - app
+        - config
+        - public/index.php
+        - tests
+        - bin/migrate
+        - bin/catalog
+        - bin/healthcheck
+        - bin/pda
+        - bin/diagnostics
+        - installer/common

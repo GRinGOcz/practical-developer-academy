@@ -1,0 +1,7 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+$run = require dirname(__DIR__) . '/installer/common/cli.php';
+exit($run('diagnostics'));

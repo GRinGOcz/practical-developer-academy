@@ -1,0 +1,20 @@
+{layout 'layouts/main.latte'}
+{block title}Přehled{/block}
+{block content}
+<h1>Přehled</h1>
+
+<section>
+    <h2>{$course['title']}</h2>
+    {if $counts['ready'] === 0}
+        <p>Zatím není připravena žádná lekce. Můžete si projít osnovu {$counts['planned']} plánovaných lekcí.</p>
+    {else}
+        <dl class="facts">
+            <div><dt>Připravené lekce</dt><dd>{$counts['ready']}</dd></div>
+            <div><dt>Plánované lekce</dt><dd>{$counts['planned']}</dd></div>
+            <div><dt>Dokončené</dt><dd>{$states['completed'] ?? 0}</dd></div>
+            <div><dt>Přeskočené</dt><dd>{$states['skipped'] ?? 0}</dd></div>
+        </dl>
+    {/if}
+    <p><a class="button" href="/courses/{$course['id']}">Otevřít osnovu</a></p>
+</section>
+{/block}

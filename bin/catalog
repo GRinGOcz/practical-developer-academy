@@ -1,0 +1,41 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Pda\Infrastructure\Database;
+use Pda\Learning\CatalogSync;
+use Pda\Learning\CourseLoader;
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+$command = $argv[1] ?? '';
+if (!in_array($command, ['validate', 'sync'], true)) {
+    fwrite(STDERR, "Použití: php bin/catalog validate|sync\n");
+    exit(2);
+}
+
+try {
+    $config = require dirname(__DIR__) . '/config/app.php';
+    $loader = new CourseLoader();
+    // Load every course before writing anything, so one broken manifest changes nothing.
+    $courses = array_map(
+        $loader->load(...),
+        glob($config->rootDir . '/courses/*', GLOB_ONLYDIR) ?: [],
+    );
+    if ($courses === []) {
+        throw new RuntimeException('Nenalezen žádný kurz.');
+    }
+    if ($command === 'sync') {
+        $sync = new CatalogSync(Database::open($config->databasePath));
+        foreach ($courses as $course) {
+            $sync->sync($course);
+        }
+    }
+    foreach ($courses as $course) {
+        printf("%s: %d lekcí, manifest v pořádku.\n", $course->id, count($course->lessons));
+    }
+} catch (Throwable $exception) {
+    fwrite(STDERR, $exception->getMessage() . "\n");
+    exit(1);
+}

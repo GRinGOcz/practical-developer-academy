@@ -1,0 +1,22 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Pda\Infrastructure\Database;
+use Pda\Infrastructure\Migrator;
+use Pda\Progress\ProgressRepository;
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+try {
+    $config = require dirname(__DIR__) . '/config/app.php';
+    $pdo = Database::open($config->databasePath);
+    $applied = (new Migrator($pdo, $config->rootDir . '/database/migrations'))
+        ->migrate(dirname($config->databasePath) . '/backups');
+    (new ProgressRepository($pdo))->ensureDefaultProfile();
+    echo $applied === [] ? "Databáze je aktuální.\n" : 'Provedené migrace: ' . implode(', ', $applied) . "\n";
+} catch (Throwable $exception) {
+    fwrite(STDERR, 'Migrace selhala: ' . $exception->getMessage() . "\n");
+    exit(1);
+}

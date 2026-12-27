@@ -1,0 +1,100 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Pda\Installer;
+
+/**
+ * @phpstan-type Check array{name: string, ok: bool, detail: string}
+ */
+final readonly class Diagnostics
+{
+    private const MIN_FREE_BYTES = 2 * 1024 ** 3;
+
+    public function __construct(private System $system)
+    {
+    }
+
+    /**
+     * Conditions without which nothing can be installed or started.
+     *
+     * @return list<Check>
+     */
+    public function prerequisites(): array
+    {
+        $checks = [$this->check(
+            'PHP na tomto počítači',
+            version_compare(PHP_VERSION, '8.4.1', '>='),
+            PHP_VERSION . ' (' . php_uname('s') . ' ' . php_uname('m') . ')',
+            'Je potřeba PHP 8.4.1 nebo novější.',
+        )];
+
+        [$code, $version] = $this->system->capture(['docker', '--version']);
+        $checks[] = $this->check(
+            'Docker',
+            $code === 0,
+            $version,
+            'Nainstalujte Docker Desktop (Windows, macOS) nebo Docker Engine (Linux): '
+                . 'https://docs.docker.com/get-docker/',
+        );
+        if ($code !== 0) {
+            return $checks;
+        }
+
+        [$code, $version] = $this->system->capture(['docker', 'compose', 'version']);
+        $checks[] = $this->check('Docker Compose', $code === 0, $version, 'Doinstalujte plugin Docker Compose v2.');
+
+        [$code, $type] = $this->system->capture(['docker', 'info', '--format', '{{.OSType}}']);
+        $checks[] = $this->check(
+            'Běžící engine pro linuxové kontejnery',
+            $code === 0 && $type === 'linux',
+            'linux',
+            'Spusťte Docker a ověřte, že používá linuxové kontejnery a váš účet k němu má přístup.',
+        );
+
+        $free = @disk_free_space($this->system->rootDir);
+        $checks[] = $this->check(
+            'Volné místo na disku s aplikací',
+            $free === false || $free >= self::MIN_FREE_BYTES,
+            $free === false ? 'nelze zjistit' : sprintf('%.1f GB', $free / 1024 ** 3),
+            'Uvolněte alespoň 2 GB.',
+        );
+
+        return $checks;
+    }
+
+    /**
+     * Full report including the state of the installed application.
+     *
+     * @return list<Check>
+     */
+    public function report(): array
+    {
+        $checks = $this->prerequisites();
+        if (in_array(false, array_column($checks, 'ok'), true)) {
+            return $checks;
+        }
+
+        [$code] = $this->system->capture(['docker', 'image', 'inspect', 'pda/app:local', '--format', '{{.Id}}']);
+        $checks[] = $this->check('Image aplikace', $code === 0, 'připraven', 'Spusťte instalaci.');
+
+        $port = (new Settings($this->system->rootDir . '/.env'))->port() ?? Settings::DEFAULT_PORT;
+        $healthy = $this->system->isHealthy($port);
+        $checks[] = $this->check(
+            'Aplikace odpovídá',
+            $healthy,
+            "http://127.0.0.1:$port",
+            $this->system->isPortFree($port)
+                ? 'Aplikace neběží. Spusťte: php bin/pda start'
+                : "Port $port používá jiný program, nebo aplikace neodpovídá. Log: docker compose logs app",
+        );
+
+        return $checks;
+    }
+
+    /** @return Check */
+    private function check(string $name, bool $ok, string $detail, string $advice): array
+    {
+        return ['name' => $name, 'ok' => $ok, 'detail' => $ok ? $detail : $advice];
+    }
+}

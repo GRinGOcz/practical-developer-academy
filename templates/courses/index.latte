@@ -1,0 +1,8 @@
+{layout '../layouts/main.latte'}
+{block title}Kurzy{/block}
+{block content}
+<h1>Kurzy</h1>
+<ul>
+    <li n:foreach="$courses as $course"><a href="/courses/{$course['id']}">{$course['title']}</a></li>
+</ul>
+{/block}

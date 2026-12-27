@@ -1,0 +1,9 @@
+/vendor/
+/storage/
+/workspace/
+/.env
+/.phpunit.cache/
+/CLAUDE.md
+/CURRICULUM.md
+/PROJECT_SPEC.md
+/ROADMAP.md

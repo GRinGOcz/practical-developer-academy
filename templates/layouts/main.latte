@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{block title}{/block} · Practical Developer Academy</title>
+    <link rel="stylesheet" href="/assets/css/app.css">
+    <script src="/assets/js/theme.js"></script>
+    <script src="/assets/js/app.js" defer></script>
+    <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip-link" href="#content">Přeskočit na obsah</a>
+<header class="site-header">
+    <a class="brand" href="/">Practical Developer Academy</a>
+    <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="main-nav">Menu</button>
+    <label class="theme-picker" hidden>
+        <span>Vzhled</span>
+        <select id="theme-select">
+            <option value="system">Podle systému</option>
+            <option value="light">Světlý</option>
+            <option value="dark">Tmavý</option>
+        </select>
+    </label>
+</header>
+<div class="shell">
+    <nav id="main-nav" class="sidebar" aria-label="Hlavní navigace">
+        <ul>
+            <li><a href="/" aria-current={$active === 'dashboard' ? 'page' : null}>Přehled</a></li>
+            <li><a href="/courses/web-development" aria-current={$active === 'study' ? 'page' : null}>Studium</a></li>
+            <li><a href="/assignments" aria-current={$active === 'assignments' ? 'page' : null}>Zakázky</a></li>
+            <li><a href="/projects" aria-current={$active === 'projects' ? 'page' : null}>Velké projekty</a></li>
+        </ul>
+    </nav>
+    <main id="content" tabindex="-1">
+        {include content}
+    </main>
+</div>
+</body>
+</html>

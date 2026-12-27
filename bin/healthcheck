@@ -1,0 +1,8 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+// Used inside the container; succeeds only when the web server answers.
+$context = stream_context_create(['http' => ['timeout' => 3]]);
+exit(@file_get_contents('http://127.0.0.1:8080/health', false, $context) === "ok\n" ? 0 : 1);
