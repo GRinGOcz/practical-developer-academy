@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pda\Tests\Integration;
 
+use LogicException;
 use Pda\Application;
 use Pda\Http\Kernel;
 use Pda\Http\Request;
@@ -21,12 +22,26 @@ final class StudyFlowTest extends TestCase
 {
     use TemporaryDirectory {
         setUp as createDirectory;
+        tearDown as removeDirectory;
     }
 
     private const LESSON = '/courses/web-development/lessons/web-001';
 
     private Config $config;
-    private Kernel $kernel;
+    private ?Kernel $kernel = null;
+
+    private function kernel(): Kernel
+    {
+        return $this->kernel ?? throw new LogicException('The kernel is created in setUp().');
+    }
+
+    protected function tearDown(): void
+    {
+        // Windows cannot delete the database while a connection holds it open.
+        $this->kernel = null;
+        gc_collect_cycles();
+        $this->removeDirectory();
+    }
 
     protected function setUp(): void
     {
@@ -45,7 +60,7 @@ final class StudyFlowTest extends TestCase
 
     private function get(string $tab): string
     {
-        $response = $this->kernel->handle(new Request('GET', self::LESSON, 'localhost', ['tab' => $tab]));
+        $response = $this->kernel()->handle(new Request('GET', self::LESSON, 'localhost', ['tab' => $tab]));
         self::assertSame(200, $response->status);
 
         return $response->body;
@@ -57,7 +72,7 @@ final class StudyFlowTest extends TestCase
         preg_match('/name="token" value="([0-9a-f]{64})"/', $this->get('theory'), $match);
         $data += ['token' => $match[1] ?? ''];
 
-        return $this->kernel->handle(
+        return $this->kernel()->handle(
             new Request('POST', self::LESSON . "/$action", 'localhost', [], $data, $origin),
         );
     }
@@ -104,7 +119,7 @@ final class StudyFlowTest extends TestCase
 
         $this->post('reading');
         self::assertStringContainsString('Rozpracováno', $this->get('theory'));
-        $dashboard = $this->kernel->handle(new Request('GET', '/', 'localhost'))->body;
+        $dashboard = $this->kernel()->handle(new Request('GET', '/', 'localhost'))->body;
         self::assertStringContainsString('Pokračovat', $dashboard);
     }
 
@@ -170,6 +185,6 @@ final class StudyFlowTest extends TestCase
             ['token' => $match[1] ?? ''],
         );
 
-        self::assertSame(404, $this->kernel->handle($request)->status);
+        self::assertSame(404, $this->kernel()->handle($request)->status);
     }
 }

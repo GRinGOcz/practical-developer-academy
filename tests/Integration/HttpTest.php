@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pda\Tests\Integration;
 
+use LogicException;
 use Pda\Application;
 use Pda\Http\Kernel;
 use Pda\Http\Request;
@@ -21,9 +22,23 @@ final class HttpTest extends TestCase
 {
     use TemporaryDirectory {
         setUp as createDirectory;
+        tearDown as removeDirectory;
     }
 
-    private Kernel $kernel;
+    private ?Kernel $kernel = null;
+
+    private function kernel(): Kernel
+    {
+        return $this->kernel ?? throw new LogicException('The kernel is created in setUp().');
+    }
+
+    protected function tearDown(): void
+    {
+        // Windows cannot delete the database while a connection holds it open.
+        $this->kernel = null;
+        gc_collect_cycles();
+        $this->removeDirectory();
+    }
 
     protected function setUp(): void
     {
@@ -38,7 +53,7 @@ final class HttpTest extends TestCase
 
     private function request(string $path, string $method = 'GET', string $host = '127.0.0.1:8080'): Response
     {
-        return $this->kernel->handle(new Request($method, $path, $host));
+        return $this->kernel()->handle(new Request($method, $path, $host));
     }
 
     /** @return iterable<string, array{string, string}> */

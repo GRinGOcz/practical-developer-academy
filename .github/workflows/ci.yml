@@ -13,13 +13,23 @@ jobs:
         php: ['8.4', '8.5']
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
           extensions: mbstring, pdo_sqlite
       - run: composer install --no-interaction --prefer-dist
-      - run: composer check
+      - run: composer lint
+      - run: composer analyse
+      - name: PHPUnit
+        shell: bash
+        run: |
+          set -o pipefail
+          vendor/bin/phpunit --colors=never 2>&1 | tee phpunit.txt && exit 0
+          # The log needs a login to read; an annotation does not.
+          echo "::error title=PHPUnit::$(sed -n '/^There w/,$p' phpunit.txt | head -n 60 | tr -d '\r' \
+            | sed 's/%/%25/g' | awk '{ printf "%s%%0A", $0 }')"
+          exit 1
       - run: php bin/catalog validate
 
   container:
@@ -29,7 +39,11 @@ jobs:
         os: [ubuntu-24.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      # The runner's own PHP is older than the installer requires.
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
       - run: sh installer/linux/install.sh
       - run: php bin/diagnostics
       - run: php bin/pda uninstall
