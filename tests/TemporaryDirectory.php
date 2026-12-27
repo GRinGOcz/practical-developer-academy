@@ -29,9 +29,14 @@ trait TemporaryDirectory
         );
         /** @var SplFileInfo $file */
         foreach ($iterator as $file) {
-            // Windows removes a link to a directory with rmdir(), other systems with unlink().
-            $asDirectory = $file->isDir() && (!$file->isLink() || PHP_OS_FAMILY === 'Windows');
-            $asDirectory ? rmdir($file->getPathname()) : unlink($file->getPathname());
+            $path = $file->getPathname();
+            if ($file->isLink()) {
+                // Windows removes a link to a directory only with rmdir(). isDir() cannot tell which
+                // kind it is once the target has already been deleted, so try both.
+                @unlink($path) || rmdir($path);
+            } else {
+                $file->isDir() ? rmdir($path) : unlink($path);
+            }
         }
         rmdir($this->tmp);
     }
