@@ -31,10 +31,11 @@ final class LessonReader
     {
     }
 
-    /** @param string $directory canonical path of the lesson directory */
+    /** @param string $directory a lesson directory the caller has already confined to the course */
     public function read(string $directory, string $lessonId): LessonContent
     {
         $this->errors = [];
+        $directory = $this->canonical($directory);
         $manifest = $this->json($directory, 'lesson.json');
         if ($manifest === null) {
             throw new InvalidManifest($this->errors);
@@ -132,6 +133,7 @@ final class LessonReader
     public function variantFile(string $directory, string $file): array
     {
         $this->errors = [];
+        $directory = $this->canonical($directory);
         $data = $this->json($directory, $file);
         $variants = $this->variants($directory, $data['variants'] ?? null, $file);
         if ($this->errors !== []) {
@@ -200,6 +202,12 @@ final class LessonReader
         }
 
         return $variants;
+    }
+
+    /** Files are confined by comparing real paths, so the directory must be a real path too. */
+    private function canonical(string $directory): string
+    {
+        return realpath($directory) ?: throw new InvalidManifest(["Adresář neexistuje: $directory"]);
     }
 
     /** @return array<string, string> */

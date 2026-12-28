@@ -106,6 +106,15 @@ final class EnvironmentTest extends TestCase
         self::assertStringNotContainsString('sudo ', $this->page('/server', ['system' => 'beos']));
     }
 
+    /** On Windows a path assembled by the application mixes both kinds of slashes. */
+    public function testReaderAcceptsADirectoryThatIsNotCanonical(): void
+    {
+        $course = dirname(__DIR__, 2) . '/courses/web-development';
+
+        self::assertNotEmpty((new LessonReader())->read("$course/./setup/setup-003", 'setup-003')->variants);
+        self::assertNotEmpty((new LessonReader())->variantFile("$course/./server", 'database.json'));
+    }
+
     public function testTheMostPreciseReadyVariantWins(): void
     {
         $variant = fn (string $selector, bool $ready = true): array => ['for' => [$selector], 'ready' => $ready,
