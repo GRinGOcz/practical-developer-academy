@@ -1,0 +1,29 @@
+{
+  "items": [
+    {
+      "id": "web",
+      "label": "Web na dilna.test ukazuje služby z databáze.",
+      "required": true
+    },
+    {
+      "id": "secret",
+      "label": "Heslo je mimo složku public.",
+      "required": true
+    },
+    {
+      "id": "docs",
+      "label": "Dokumentace popisuje spuštění, zastavení, zálohu a obnovu.",
+      "required": true
+    },
+    {
+      "id": "restart",
+      "label": "Po restartu jsem web spustil(a) podle dokumentace.",
+      "required": true
+    },
+    {
+      "id": "restore",
+      "label": "Obnovil(a) jsem smazaná data ze zálohy.",
+      "required": true
+    }
+  ]
+}

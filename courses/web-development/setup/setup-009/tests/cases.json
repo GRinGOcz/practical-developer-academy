@@ -1,0 +1,36 @@
+{
+  "cases": [
+    {
+      "id": "syntax",
+      "label": "Soubor nemá syntaktickou chybu",
+      "required": true,
+      "check": "lint",
+      "feedback": "Hláška uvádí řádek. Podívej se i na ten před ním."
+    },
+    {
+      "id": "clean",
+      "label": "Stránka se vykoná bez chyb a varování",
+      "required": true,
+      "check": "runs-cleanly",
+      "feedback": "Oprav hlášky jednu po druhé, od první."
+    },
+    {
+      "id": "customer",
+      "label": "Je vidět jméno odběratele",
+      "required": true,
+      "check": "element-contains",
+      "element": "customer",
+      "text": "Kavárna Na rohu",
+      "feedback": "Do prvku s id=\"customer\" patří obsah proměnné se jménem."
+    },
+    {
+      "id": "total",
+      "label": "Cena odpovídá ceníku",
+      "required": true,
+      "check": "element-contains",
+      "element": "order-total",
+      "text": "450",
+      "feedback": "Spočítej cenu z obou položek ceníku."
+    }
+  ]
+}

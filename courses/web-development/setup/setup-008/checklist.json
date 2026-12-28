@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "id": "two",
+      "label": "Obě domény ukazují své stránky.",
+      "required": true
+    },
+    {
+      "id": "env",
+      "label": "Stránka dílny vypisuje APP_ENV a časové pásmo.",
+      "required": true
+    },
+    {
+      "id": "hidden",
+      "label": "Soubor firma.php se přes web nedá získat.",
+      "required": true
+    },
+    {
+      "id": "backup",
+      "label": "Zálohu hosts a konfigurace mám a umím ji vrátit.",
+      "required": true
+    }
+  ]
+}

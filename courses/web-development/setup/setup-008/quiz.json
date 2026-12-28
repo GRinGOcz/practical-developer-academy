@@ -1,0 +1,74 @@
+{
+  "questions": [
+    {
+      "id": "host",
+      "type": "single",
+      "question": "Podle čeho Apache vybere virtuální web na stejném portu?",
+      "options": [
+        {
+          "id": "ip",
+          "text": "Podle IP adresy prohlížeče"
+        },
+        {
+          "id": "name",
+          "text": "Podle jména v hlavičce Host"
+        },
+        {
+          "id": "time",
+          "text": "Podle pořadí požadavků"
+        }
+      ],
+      "correct": [
+        "name"
+      ],
+      "explanation": "Jméno určuje ServerName."
+    },
+    {
+      "id": "public",
+      "type": "single",
+      "question": "Proč DocumentRoot ukazuje na public?",
+      "options": [
+        {
+          "id": "fast",
+          "text": "Web je rychlejší"
+        },
+        {
+          "id": "secret",
+          "text": "Soubory nad ní prohlížeč nezíská"
+        },
+        {
+          "id": "name",
+          "text": "Apache to tak vyžaduje"
+        }
+      ],
+      "correct": [
+        "secret"
+      ],
+      "explanation": "Nastavení a hesla tak nejsou ke stažení."
+    },
+    {
+      "id": "hosts",
+      "type": "multiple",
+      "question": "Co platí o souboru hosts? Vyber všechny správné možnosti.",
+      "options": [
+        {
+          "id": "local",
+          "text": "Změna platí jen na tomto počítači"
+        },
+        {
+          "id": "internet",
+          "text": "Zaregistruje doménu na internetu"
+        },
+        {
+          "id": "admin",
+          "text": "K úpravě jsou potřeba práva správce"
+        }
+      ],
+      "correct": [
+        "local",
+        "admin"
+      ],
+      "explanation": "Nic se neregistruje."
+    }
+  ]
+}

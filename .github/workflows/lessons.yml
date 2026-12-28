@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-      - name: Lessons 00.03 to 00.05 (XAMPP)
+      - name: Lessons 00.03 to 00.09 (XAMPP)
         shell: powershell
         run: |
           try { .\tests\E2E\setup003.ps1 }
@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-      - name: Lessons 00.03 to 00.05 (Homebrew)
+      - name: Lessons 00.03 to 00.09 (Homebrew)
         run: |
           if ! sh tests/E2E/setup003.sh > log.txt 2>&1; then
             cat log.txt

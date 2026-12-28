@@ -1,0 +1,74 @@
+{
+  "questions": [
+    {
+      "id": "backup",
+      "type": "multiple",
+      "question": "Co patří do zálohy tohoto projektu? Vyber všechny správné možnosti.",
+      "options": [
+        {
+          "id": "db",
+          "text": "Výpis databáze"
+        },
+        {
+          "id": "files",
+          "text": "Soubory webu a upravené nastavení"
+        },
+        {
+          "id": "browser",
+          "text": "Historie prohlížeče"
+        }
+      ],
+      "correct": [
+        "db",
+        "files"
+      ],
+      "explanation": "Bez databáze nebo nastavení web neobnovíš."
+    },
+    {
+      "id": "verify",
+      "type": "single",
+      "question": "Kdy víš, že záloha funguje?",
+      "options": [
+        {
+          "id": "made",
+          "text": "Když vznikl soubor"
+        },
+        {
+          "id": "restored",
+          "text": "Když jsi z ní data obnovil(a)"
+        },
+        {
+          "id": "big",
+          "text": "Když je dost velká"
+        }
+      ],
+      "correct": [
+        "restored"
+      ],
+      "explanation": "Jen obnova to prokáže."
+    },
+    {
+      "id": "password",
+      "type": "single",
+      "question": "Kam patří heslo k databázi?",
+      "options": [
+        {
+          "id": "doc",
+          "text": "Do dokumentace"
+        },
+        {
+          "id": "public",
+          "text": "Do složky public"
+        },
+        {
+          "id": "outside",
+          "text": "Do souboru mimo složku public"
+        }
+      ],
+      "correct": [
+        "outside"
+      ],
+      "explanation": "Dokumentace se sdílí, public vydává server."
+    }
+  ]
+}

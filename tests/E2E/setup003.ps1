@@ -1,4 +1,4 @@
-# Runs the Windows instructions of lessons 00.03 to 00.05 on a throwaway machine (CI) and checks the result.
+# Runs the Windows instructions of lessons 00.03 to 00.09 (without the database ones) on a throwaway machine (CI) and checks the result.
 # The XAMPP installer is run unattended; a student clicks through it instead.
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
@@ -40,4 +40,18 @@ Start-Sleep 5
 $page = & curl.exe -fsS http://127.0.0.1:8008/
 Stop-Process -Name httpd -Force
 if (($page -join "`n") -notmatch "dilna 8\.") { throw "Lesson 00.05 page wrong: $page" }
+# 00.08: the virtual hosts are an Apache block the student pastes into a file.
+$text = Get-Content -Raw "courses\web-development\setup\setup-008\variants\windows.md"
+$vhosts = [regex]::Match($text, '(?ms)^```apache\r?\n(.*?)^```').Groups[1].Value
+Add-Content C:\xampp\apache\conf\extra\httpd-vhosts.conf $vhosts
+Invoke-Lesson "setup-008"
+Set-Content C:\xampp\dilna-web\public\index.php '<?php echo ini_get("date.timezone"), " ", getenv("APP_ENV");'
+Set-Content C:\xampp\kavarna-web\public\index.php '<?php echo "kavarna";'
+$apache = Start-Process -PassThru C:\xampp\apache\bin\httpd.exe
+Start-Sleep 5
+$dilna = & curl.exe -fsS http://dilna.test:8008/
+$kavarna = & curl.exe -fsS http://kavarna.test:8008/
+Invoke-Lesson "setup-009"
+Stop-Process -Name httpd -Force
+if ("$dilna" -ne "Europe/Prague development" -or "$kavarna" -ne "kavarna") { throw "Lesson 00.08 wrong: $dilna / $kavarna" }
 Write-Host "ok"

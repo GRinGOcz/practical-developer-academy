@@ -1,0 +1,19 @@
+{
+  "items": [
+    {
+      "id": "log",
+      "label": "Našel(a) jsem log serveru a přečetl(a) v něm poslední záznam.",
+      "required": true
+    },
+    {
+      "id": "ports",
+      "label": "Umím zjistit, který program čeká na portu.",
+      "required": true
+    },
+    {
+      "id": "fixed",
+      "label": "U každé chyby umím říct, co znamenala.",
+      "required": true
+    }
+  ]
+}

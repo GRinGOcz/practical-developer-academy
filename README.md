@@ -4,8 +4,8 @@ Lokální offline výuka webového vývoje. *Learn by building.*
 
 ## Stav
 
-Hotové jsou **fáze 1 až 3 a začátek fáze 4**: osnova 200 lekcí, z toho osm připravených (00.01 až
-00.07 a 001), pracovní složka, pokrok, automatická kontrola řešení a volba operačního systému, podle které se
+Hotové jsou **fáze 1 až 3 a začátek fáze 4**: osnova 200 lekcí, z toho jedenáct připravených (celý
+modul 00 a 001), pracovní složka, pokrok, automatická kontrola řešení a volba operačního systému, podle které se
 v lekcích zobrazují příkazy. Ostatní lekce jsou zatím jen v osnově. Kontrola umí jeden profil,
 `php-basic` (jedna PHP stránka bez databáze a sítě).
 
@@ -13,7 +13,7 @@ Postupy v lekci 00.02 jsou ověřené pro rodiny APT, pacman, DNF, Zypper, pro m
 Windows (v CI na Windows Server, ne na Windows 11). Instalace Apache a PHP v lekci 00.03 je ověřená v kontejnerech
 Linuxu (bez systemd a SELinux). Postupy 00.03 pro Windows (XAMPP) a Mac s Apple Silicon (Homebrew) prošly v CI. Pro Mac s
 procesorem Intel postup 00.03 není. Lekce 00.04 až 00.07 jsou ověřené v kontejnerech Linuxu jako jedna
-navazující cesta. Postupy 00.04 a 00.05 pro Windows a Mac s Apple Silicon prošly v CI, pro 00.06 a 00.07 zatím nejsou. Pro Alpine a Void postup není, student dostane jen společný výklad.
+navazující cesta. Postupy 00.04 a 00.05 pro Windows a Mac s Apple Silicon prošly v CI, pro 00.06, 00.07 a 00.10 zatím nejsou, pro 00.08 a 00.09 čekají na CI. Pro Alpine a Void postup není, student dostane jen společný výklad.
 
 | Ověřeno | Neověřeno |
 |---|---|

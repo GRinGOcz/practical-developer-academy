@@ -1,0 +1,74 @@
+{
+  "questions": [
+    {
+      "id": "gateway",
+      "type": "single",
+      "question": "Nginx vrací 502. Kde začít?",
+      "options": [
+        {
+          "id": "fpm",
+          "text": "U služby PHP-FPM"
+        },
+        {
+          "id": "css",
+          "text": "U stylů stránky"
+        },
+        {
+          "id": "name",
+          "text": "U názvu domény"
+        }
+      ],
+      "correct": [
+        "fpm"
+      ],
+      "explanation": "Nginx se nedovolal na PHP."
+    },
+    {
+      "id": "perm",
+      "type": "single",
+      "question": "Stránka vrací 403. Co je rozumné?",
+      "options": [
+        {
+          "id": "allrights",
+          "text": "Dát celé složce práva 777"
+        },
+        {
+          "id": "check",
+          "text": "Zjistit, kdo soubor čte a jestli na něj smí"
+        },
+        {
+          "id": "off",
+          "text": "Vypnout zabezpečení systému"
+        }
+      ],
+      "correct": [
+        "check"
+      ],
+      "explanation": "Oprav konkrétní práva, neotevírej všechno."
+    },
+    {
+      "id": "log",
+      "type": "multiple",
+      "question": "Co patří k hledání chyby? Vyber všechny správné možnosti.",
+      "options": [
+        {
+          "id": "read",
+          "text": "Přečíst celou hlášku"
+        },
+        {
+          "id": "many",
+          "text": "Změnit naráz co nejvíc věcí"
+        },
+        {
+          "id": "log",
+          "text": "Podívat se na konec logu"
+        }
+      ],
+      "correct": [
+        "read",
+        "log"
+      ],
+      "explanation": "Po více změnách nevíš, která pomohla."
+    }
+  ]
+}
