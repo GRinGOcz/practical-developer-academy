@@ -51,7 +51,7 @@ $apache = Start-Process -PassThru C:\xampp\apache\bin\httpd.exe
 Start-Sleep 5
 $dilna = & curl.exe -fsS http://dilna.test:8008/
 $kavarna = & curl.exe -fsS http://kavarna.test:8008/
+if ("$dilna" -ne "Europe/Prague development" -or "$kavarna" -ne "kavarna") { throw "Lesson 00.08 wrong: $dilna / $kavarna" }
 Invoke-Lesson "setup-009"
 Stop-Process -Name httpd -Force
-if ("$dilna" -ne "Europe/Prague development" -or "$kavarna" -ne "kavarna") { throw "Lesson 00.08 wrong: $dilna / $kavarna" }
 Write-Host "ok"

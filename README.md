@@ -13,7 +13,7 @@ Postupy v lekci 00.02 jsou ověřené pro rodiny APT, pacman, DNF, Zypper, pro m
 Windows (v CI na Windows Server, ne na Windows 11). Instalace Apache a PHP v lekci 00.03 je ověřená v kontejnerech
 Linuxu (bez systemd a SELinux). Postupy 00.03 pro Windows (XAMPP) a Mac s Apple Silicon (Homebrew) prošly v CI. Pro Mac s
 procesorem Intel postup 00.03 není. Lekce 00.04 až 00.07 jsou ověřené v kontejnerech Linuxu jako jedna
-navazující cesta. Postupy 00.04 a 00.05 pro Windows a Mac s Apple Silicon prošly v CI, pro 00.06, 00.07 a 00.10 zatím nejsou, pro 00.08 a 00.09 čekají na CI. Pro Alpine a Void postup není, student dostane jen společný výklad.
+navazující cesta. Postupy 00.04 a 00.05 pro Windows a Mac s Apple Silicon prošly v CI, pro 00.06, 00.07 a 00.10 zatím nejsou, pro 00.08 a 00.09 prošly v CI na Macu, pro Windows ještě čekají na opravný běh. Pro Alpine a Void postup není, student dostane jen společný výklad.
 
 | Ověřeno | Neověřeno |
 |---|---|

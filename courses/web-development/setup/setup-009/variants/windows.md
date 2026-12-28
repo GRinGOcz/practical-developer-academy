@@ -1,7 +1,7 @@
 **Logy serveru a PHP**
 
 ```powershell
-Get-Content C:\xampp\apache\logs\error.log -Tail 20
+Get-Content C:\xampp\apache\logs\error_log -Tail 20
 ```
 
 Chyby PHP jsou v `C:\xampp\php\logs\php_error_log`, soubor vznikne až s první chybou.
