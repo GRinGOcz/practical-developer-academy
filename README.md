@@ -9,9 +9,9 @@ a 001), pracovní složka, pokrok, automatická kontrola řešení a volba opera
 v lekcích zobrazují příkazy. Ostatní lekce jsou zatím jen v osnově. Kontrola umí jeden profil,
 `php-basic` (jedna PHP stránka bez databáze a sítě).
 
-Postupy pro systém jsou ověřené pro rodiny APT, pacman, DNF, Zypper a pro Windows (v CI na Windows
-Server, ne na Windows 11). Pro macOS je postup napsaný, ale dokud neprojde vyzkoušením, student ho
-nevidí a dostane jen společný výklad.
+Postupy v lekci 00.02 jsou ověřené pro rodiny APT, pacman, DNF, Zypper, pro macOS 15 (v CI) a pro
+Windows (v CI na Windows Server, ne na Windows 11). Pro Alpine a Void zatím postup není, student
+dostane jen společný výklad.
 
 | Ověřeno | Neověřeno |
 |---|---|

@@ -55,6 +55,13 @@
       "verifiedOn": "Windows Server 2025 v CI, ne na Windows 11",
       "sources": ["https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/get-command", "https://learn.microsoft.com/en-us/powershell/module/nettcpip/get-nettcpconnection"]
     },
-    { "for": ["os:macos"], "file": "variants/macos.md", "status": "planned" }
+    {
+      "for": ["os:macos"],
+      "file": "variants/macos.md",
+      "status": "ready",
+      "verifiedAt": "2026-12-28",
+      "verifiedOn": "macOS 15 v CI, Apple Silicon i Intel",
+      "sources": ["https://keith.github.io/xcode-man-pages/sw_vers.1.html", "https://keith.github.io/xcode-man-pages/netstat.1.html", "https://docs.brew.sh/Manpage"]
+    }
   ]
 }
