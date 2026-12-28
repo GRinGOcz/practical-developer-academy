@@ -114,6 +114,23 @@ final readonly class Commands
     }
 
     /** Saves a data export (progress, attempts, check history) as JSON. No secrets, no code. */
+    /** The practice server of the first lessons: the student's own folder, on this computer only. */
+    public function serve(?string $lessonId): void
+    {
+        if ($lessonId === null || preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/D', $lessonId) !== 1) {
+            throw new RuntimeException('Napište, kterou lekci zobrazit, například: ./pda serve setup-001');
+        }
+        $workspace = (new Settings($this->system->rootDir . '/.env'))->value('PDA_WORKSPACE_DIR')
+            ?? $this->system->rootDir . '/workspace';
+        $directory = "$workspace/web-development/$lessonId";
+        if (!is_dir($directory)) {
+            throw new RuntimeException("Složka neexistuje: $directory\nVytvořte ji v lekci v záložce Zadání.");
+        }
+        $this->say('Server běží na http://127.0.0.1:8000 a ukazuje jen tento počítač. Ukončíte ho Ctrl+C.');
+        $router = __DIR__ . '/serve-router.php';
+        $this->system->passThrough([PHP_BINARY, '-S', '127.0.0.1:8000', '-t', $directory, $router]);
+    }
+
     public function export(?string $file): void
     {
         $file ??= 'pda-export-' . date('Ymd-His') . '.json';

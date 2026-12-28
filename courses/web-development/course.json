@@ -3,7 +3,7 @@
   "id": "web-development",
   "title": "Vývoj webových aplikací",
   "language": "cs",
-  "version": 3,
+  "version": 4,
   "groups": [
     {"id": "00-setup", "stage": "setup", "title": "Vlastní vývojové prostředí a PHP server"},
     {"id": "01-php-basics", "stage": "study", "title": "Základy PHP v praxi"},
@@ -26,8 +26,8 @@
     {"id": "live-chat", "stage": "projects", "title": "Chat a zákaznická podpora"}
   ],
   "lessons": [
-    {"id": "setup-001", "number": "00.01", "order": 1, "groupId": "00-setup", "title": "Klient, server, HTTP, localhost, IP, port, proces, statický HTML a PHP; rozdíl mezi vývojovým a produkčním serverem", "summary": "Rozlišit otevření souboru a HTTP požadavek; vytvořit a zobrazit jednoduchou statickou vizitku na předem připraveném serveru.", "status": "planned", "prerequisites": []},
-    {"id": "setup-002", "number": "00.02", "order": 2, "groupId": "00-setup", "title": "Terminál, cesty, správce balíčků, repozitáře, PATH, služby, uživatelská a administrátorská oprávnění", "summary": "Zjistit OS/distribuci/verzi, ověřit dostupné nástroje a porty, pochopit každý příkaz před spuštěním.", "status": "planned", "prerequisites": []},
+    {"id": "setup-001", "number": "00.01", "order": 1, "groupId": "00-setup", "title": "Klient, server, HTTP, localhost, IP, port, proces, statický HTML a PHP; rozdíl mezi vývojovým a produkčním serverem", "summary": "Rozlišit otevření souboru a HTTP požadavek; vytvořit a zobrazit jednoduchou statickou vizitku na předem připraveném serveru.", "status": "ready", "path": "setup/setup-001", "prerequisites": []},
+    {"id": "setup-002", "number": "00.02", "order": 2, "groupId": "00-setup", "title": "Terminál, cesty, správce balíčků, repozitáře, PATH, služby, uživatelská a administrátorská oprávnění", "summary": "Zjistit OS/distribuci/verzi, ověřit dostupné nástroje a porty, pochopit každý příkaz před spuštěním.", "status": "ready", "path": "setup/setup-002", "prerequisites": []},
     {"id": "setup-003", "number": "00.03", "order": 3, "groupId": "00-setup", "title": "Rychlé kompletní prostředí: XAMPP nebo ověřená ekvivalentní alternativa na zvolené platformě; spouštění služeb", "summary": "Založit lokální web, otevřít jej v prohlížeči a zkontrolovat PHP; pokud balík není kompatibilní, použít rovnocennou cestu ruční instalace.", "status": "planned", "prerequisites": []},
     {"id": "setup-004", "number": "00.04", "order": 4, "groupId": "00-setup", "title": "PHP samostatně, CLI vs serverové SAPI, rozšíření PDO/SQLite/MySQL, mbstring a další podle potřeby, PATH, Composer orientačně, vestavěný vývojový server", "summary": "Ověřit verzi, načtenou konfiguraci a rozšíření, spustit cvičný PHP skript a malý lokální web. Vestavěný server není produkční.", "status": "planned", "prerequisites": []},
     {"id": "setup-005", "number": "00.05", "order": 5, "groupId": "00-setup", "title": "Apache, konfigurace, moduly, DocumentRoot, vazba PHP podle OS (modul/FastCGI), start/stop/restart a kontrola syntaxe", "summary": "Samostatně zprovoznit Apache a PHP mimo akademii; vytvořit vlastní document root.", "status": "planned", "prerequisites": []},

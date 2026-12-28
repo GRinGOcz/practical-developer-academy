@@ -19,14 +19,11 @@ Uprav soubor `index.php` ve své pracovní složce tak, aby platilo:
 
 ## Jak stránku spustit
 
-Potřebuješ PHP na svém počítači. Ověříš to příkazem `php -v`. Když ho nemáš, postup pro svůj systém
-najdeš v [oficiálním návodu](https://www.php.net/manual/cs/install.php) (vlastní lekce o instalaci
-zatím nejsou hotové).
-
-V terminálu přejdi do své pracovní složky a spusť:
+Otevři terminál ve složce akademie a spusť cvičný server nad svou pracovní složkou (na Windows
+`.\pda serve web-001`):
 
 ```sh
-php -S 127.0.0.1:8000
+./pda serve web-001
 ```
 
 Potom otevři <http://127.0.0.1:8000>. Server ukončíš stiskem Ctrl+C. Je určený jen pro zkoušení na

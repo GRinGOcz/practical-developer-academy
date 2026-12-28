@@ -1,0 +1,8 @@
+{
+  "items": [
+    { "id": "file", "label": "Otevřel(a) jsem stránku jako soubor a viděl(a) adresu začínající file://.", "required": true },
+    { "id": "http", "label": "Zobrazil(a) jsem ji přes http://127.0.0.1:8000 a v terminálu viděl(a) požadavek.", "required": true },
+    { "id": "missing", "label": "U neexistující stránky jsem našel(a) kód 404.", "required": true },
+    { "id": "stop", "label": "Server jsem ukončil(a) a ověřil(a), že stránka přestala odpovídat.", "required": true }
+  ]
+}

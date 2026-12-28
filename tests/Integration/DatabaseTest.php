@@ -26,7 +26,8 @@ final class DatabaseTest extends TestCase
     {
         $migrator = new Migrator(Database::open($this->tmp . '/db/a.sqlite'), self::MIGRATIONS);
 
-        self::assertSame(['001_initial', '002_study', '003_testing'], $migrator->migrate($this->tmp . '/backups'));
+        $applied = $migrator->migrate($this->tmp . '/backups');
+        self::assertSame(['001_initial', '002_study', '003_testing', '004_environment'], $applied);
         self::assertSame([], $migrator->migrate($this->tmp . '/backups'));
         self::assertDirectoryDoesNotExist($this->tmp . '/backups');
     }

@@ -79,6 +79,20 @@ final readonly class StudyRepository
         );
     }
 
+    public function environment(): ?string
+    {
+        $statement = $this->pdo->prepare('SELECT environment_id FROM profiles WHERE id = 1');
+        $statement->execute();
+        $value = $statement->fetchColumn();
+
+        return is_string($value) ? $value : null;
+    }
+
+    public function setEnvironment(string $environmentId): void
+    {
+        $this->pdo->prepare('UPDATE profiles SET environment_id = ? WHERE id = 1')->execute([$environmentId]);
+    }
+
     /** @return array{course_id: string, lesson_id: string}|null the most recently used unfinished lesson */
     public function lastOpened(): ?array
     {

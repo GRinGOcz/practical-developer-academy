@@ -10,6 +10,8 @@ namespace Pda\Learning;
  * @phpstan-type Question array{id: string, type: string, question: string,
  *     options: list<array{id: string, text: string}>, correct: list<string>, explanation: string}
  * @phpstan-type ChecklistItem array{id: string, label: string, required: bool}
+ * @phpstan-type Variant array{for: list<string>, ready: bool, text: string, verifiedAt: string,
+ *     verifiedOn: string, sources: list<string>}
  * @phpstan-import-type TestCaseSpec from \Pda\Testing\Suite
  * @phpstan-type Completion array{reading: bool, quiz: bool, checklist: bool, tests: bool}
  */
@@ -22,6 +24,7 @@ final readonly class LessonContent
      * @param list<ChecklistItem> $checklist
      * @param Completion $completion
      * @param list<TestCaseSpec> $testCases
+     * @param list<Variant> $variants
      */
     public function __construct(
         public int $contentVersion,
@@ -36,6 +39,7 @@ final readonly class LessonContent
         public int $estimatedMinutes,
         public array $testCases,
         public ?string $runnerProfile,
+        public array $variants = [],
     ) {
     }
 }

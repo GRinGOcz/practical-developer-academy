@@ -40,7 +40,7 @@ trait LessonApp
         ]);
         $pdo = Database::open($this->config->databasePath);
         (new Migrator($pdo, $root . '/database/migrations'))->migrate();
-        $pdo->exec("INSERT INTO profiles VALUES (1, 'Student', 'now')");
+        $pdo->exec("INSERT INTO profiles (id, display_name, created_at) VALUES (1, 'Student', 'now')");
         (new CatalogSync($pdo))->sync((new CourseLoader())->load($root . '/courses/web-development'));
         $this->kernel = Application::kernel($this->config);
     }

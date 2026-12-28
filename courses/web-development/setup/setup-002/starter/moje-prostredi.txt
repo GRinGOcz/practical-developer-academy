@@ -1,0 +1,7 @@
+Systém a verze:
+Procesor:
+PHP:
+Správce balíčků:
+Porty:
+
+Příkaz, který umím vysvětlit:

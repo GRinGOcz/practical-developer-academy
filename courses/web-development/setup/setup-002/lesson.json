@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "id": "setup-002",
+  "contentVersion": 1,
+  "estimatedMinutes": 60,
+  "files": {
+    "theory": "theory.md",
+    "examples": "examples.md",
+    "assignment": "assignment.md",
+    "hints": "hints.md",
+    "summary": "summary.md",
+    "quiz": "quiz.json",
+    "checklist": "checklist.json"
+  },
+  "workspace": { "starterPath": "starter", "entrypoint": "moje-prostredi.txt" },
+  "completion": { "requireReading": true, "requireQuiz": true, "requireChecklist": true, "requireTests": false },
+  "variants": [
+    {
+      "for": ["family:apt"],
+      "file": "variants/apt.md",
+      "status": "ready",
+      "verifiedAt": "2026-12-28",
+      "verifiedOn": "Debian 13 a Ubuntu 26.04 v kontejneru, příkaz ss na systému Arch",
+      "sources": ["https://man7.org/linux/man-pages/man5/os-release.5.html", "https://manpages.debian.org/stable/apt/apt-cache.8.en.html"]
+    },
+    {
+      "for": ["family:pacman"],
+      "file": "variants/pacman.md",
+      "status": "ready",
+      "verifiedAt": "2026-12-28",
+      "verifiedOn": "CachyOS",
+      "sources": ["https://man7.org/linux/man-pages/man5/os-release.5.html", "https://man.archlinux.org/man/pacman.8"]
+    },
+    {
+      "for": ["family:dnf"],
+      "file": "variants/dnf.md",
+      "status": "ready",
+      "verifiedAt": "2026-12-28",
+      "verifiedOn": "Fedora 45 a Rocky Linux 10 v kontejneru, příkaz ss na systému Arch",
+      "sources": ["https://man7.org/linux/man-pages/man5/os-release.5.html", "https://dnf.readthedocs.io/en/latest/command_ref.html"]
+    },
+    {
+      "for": ["family:zypper"],
+      "file": "variants/zypper.md",
+      "status": "ready",
+      "verifiedAt": "2026-12-28",
+      "verifiedOn": "openSUSE Leap 16.1 a Tumbleweed v kontejneru, příkaz ss na systému Arch",
+      "sources": ["https://man7.org/linux/man-pages/man5/os-release.5.html", "https://github.com/openSUSE/zypper/blob/master/doc/zypper.8.txt"]
+    },
+    { "for": ["os:windows"], "file": "variants/windows.md", "status": "planned" },
+    { "for": ["os:macos"], "file": "variants/macos.md", "status": "planned" }
+  ]
+}

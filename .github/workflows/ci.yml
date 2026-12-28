@@ -36,6 +36,9 @@ jobs:
           echo "::error title=PHPUnit::exit $status%0A$encoded"
           exit "$status"
       - run: php bin/catalog validate
+      - name: Lesson commands (Windows, macOS)
+        if: ${{ !cancelled() && runner.os != 'Linux' }}
+        run: php tests/E2E/variants.php ${{ runner.os == 'Windows' && 'windows' || 'macos' }}
       - name: Portable PHP (Linux, macOS)
         # Report this even when the tests above failed.
         if: ${{ !cancelled() && runner.os != 'Windows' }}

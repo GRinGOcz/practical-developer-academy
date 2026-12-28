@@ -13,6 +13,7 @@ use Pda\Http\View;
 use Pda\Infrastructure\Config;
 use Pda\Infrastructure\Database;
 use Pda\Infrastructure\Logger;
+use Pda\Learning\Environments;
 use Pda\Learning\LessonCatalog;
 use Pda\Learning\LessonReader;
 use Pda\Learning\MarkdownRenderer;
@@ -40,9 +41,18 @@ final class Application
         $catalog = new LessonCatalog($pdo);
         $study = new StudyRepository($pdo);
         $runs = new TestRunRepository($pdo);
-        $reader = new LessonReader();
+        $environments = new Environments($config->rootDir . '/courses/environments.json');
+        $reader = new LessonReader($environments);
         $router = new Router($csrf->verify(...));
-        $pages = new PageController($catalog, new ProgressRepository($pdo), $study, $runs, $view);
+        $pages = new PageController(
+            $catalog,
+            new ProgressRepository($pdo),
+            $study,
+            $runs,
+            $view,
+            $environments,
+            $csrf,
+        );
         $lessons = new LessonController(
             $catalog,
             $reader,
@@ -54,6 +64,7 @@ final class Application
             $view,
             $csrf,
             $logger,
+            $environments,
             $config->rootDir . '/courses',
         );
         (require $config->rootDir . '/config/routes.php')($router, $pages, $lessons);

@@ -4,10 +4,13 @@ Lokální offline výuka webového vývoje. *Learn by building.*
 
 ## Stav
 
-Hotový je **základ aplikace, studijní průchod a automatická kontrola řešení (fáze 1 až 3)**: osnova
-200 lekcí a jedna pilotní lekce (001) s výkladem, ukázkami, zadáním, nápovědami, otázkami, kontrolním
-seznamem, testy, pokrokem a pracovní složkou. Ostatní lekce jsou zatím jen v osnově. Kontrola umí zatím
-jeden profil, `php-basic` (jedna PHP stránka bez databáze a sítě).
+Hotové jsou **fáze 1 až 3 a začátek fáze 4**: osnova 200 lekcí, z toho tři připravené (00.01, 00.02
+a 001), pracovní složka, pokrok, automatická kontrola řešení a volba operačního systému, podle které se
+v lekcích zobrazují příkazy. Ostatní lekce jsou zatím jen v osnově. Kontrola umí jeden profil,
+`php-basic` (jedna PHP stránka bez databáze a sítě).
+
+Postupy pro systém jsou ověřené pro rodiny APT, pacman, DNF a Zypper. Pro Windows a macOS jsou napsané,
+ale dokud neprojdou vyzkoušením, student je nevidí a dostane jen společný výklad.
 
 | Ověřeno | Neověřeno |
 |---|---|
@@ -53,6 +56,7 @@ Ve složce akademie. Na Windows pište `.\pda` místo `./pda`.
 | `./pda status` | ukáže stav kontejneru a runneru |
 | `./pda update` | sestaví aplikaci z aktuálních souborů |
 | `./pda diagnostics` | zkontroluje prostředí a běžící aplikaci |
+| `./pda serve <lekce>` | cvičný server nad pracovní složkou lekce na <http://127.0.0.1:8000> |
 | `./pda export [soubor]` | uloží pokrok a historii kontrol do JSON |
 | `./pda uninstall` | odstraní aplikaci, **data zůstanou** |
 | `./pda uninstall --delete-data` | smaže i data, po potvrzení |
@@ -67,6 +71,12 @@ program běžící na vašem počítači mimo aplikaci. Zkopíruje pracovní slo
 kontejneru bez sítě, jen pro čtení, bez oprávnění a s limity paměti, procesů a času. Webová aplikace váš
 kód nespouští a k Dockeru nemá přístup. Podrobnosti a omezení jsou v
 [ADR 0003](docs/adr/0003-runner.md).
+
+## Varianty podle systému
+
+Profily systémů jsou v `courses/environments.json`. Lekce je jmenuje v `lesson.json` pod `variants`
+(ID profilu, `family:apt` nebo `os:linux`). Vybere se nejpřesnější varianta se stavem `ready`; ta musí
+mít datum, prostředí ověření a zdroj. Příkazy se nikdy nespouštějí z aplikace, student je kopíruje.
 
 ## Pracovní složka
 

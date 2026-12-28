@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Pda\Http\Controllers;
 
+use Pda\Http\Csrf;
 use Pda\Http\HttpError;
+use Pda\Http\Request;
 use Pda\Http\Response;
 use Pda\Http\View;
+use Pda\Learning\Environments;
 use Pda\Learning\LessonCatalog;
 use Pda\Progress\ProgressRepository;
 use Pda\Progress\StudyRepository;
@@ -23,6 +26,8 @@ final readonly class PageController
         private StudyRepository $study,
         private TestRunRepository $runs,
         private View $view,
+        private Environments $environments,
+        private Csrf $csrf,
     ) {
     }
 
@@ -34,10 +39,33 @@ final readonly class PageController
         return $this->view->render('dashboard.latte', [
             'continue' => $last === null ? null : $this->catalog->lesson($last['course_id'], $last['lesson_id']),
             'active' => 'dashboard',
+            'environmentChosen' => $this->study->environment() !== null,
             'course' => $course,
             'counts' => $this->catalog->counts($course['id']),
             'states' => array_count_values($this->progress->states($course['id'])),
         ]);
+    }
+
+    public function settings(Request $request): Response
+    {
+        return $this->view->render('settings.latte', [
+            'active' => 'settings',
+            'environments' => $this->environments->all(),
+            'environment' => $this->study->environment(),
+            'saved' => ($request->query['saved'] ?? null) === '1',
+            'token' => $this->csrf->token(),
+        ]);
+    }
+
+    public function saveSettings(Request $request): Response
+    {
+        $id = $request->post['environment'] ?? null;
+        if (!is_string($id) || $this->environments->profile($id) === null) {
+            throw new HttpError(422);
+        }
+        $this->study->setEnvironment($id);
+
+        return new Response(303, '', ['Location' => '/settings?saved=1']);
     }
 
     public function courses(): Response

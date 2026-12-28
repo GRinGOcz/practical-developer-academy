@@ -1,0 +1,40 @@
+{
+  "questions": [
+    {
+      "id": "relative",
+      "type": "single",
+      "question": "Jsi ve složce /home/jana/web. Kam ukazuje cesta ../fotky?",
+      "options": [
+        { "id": "inside", "text": "/home/jana/web/fotky" },
+        { "id": "sibling", "text": "/home/jana/fotky" },
+        { "id": "root", "text": "/fotky" }
+      ],
+      "correct": ["sibling"],
+      "explanation": ".. znamená o složku výš, z web do jana, a odtud do fotky."
+    },
+    {
+      "id": "not-found",
+      "type": "single",
+      "question": "Shell hlásí, že příkaz php nenalezl. Co to nejspíš znamená?",
+      "options": [
+        { "id": "path", "text": "Ve složkách z PATH program php není" },
+        { "id": "admin", "text": "Chybí oprávnění správce" },
+        { "id": "broken", "text": "Je rozbitý terminál" }
+      ],
+      "correct": ["path"],
+      "explanation": "Buď PHP není nainstalované, nebo leží mimo PATH."
+    },
+    {
+      "id": "safety",
+      "type": "multiple",
+      "question": "Které návyky jsou správné? Vyber všechny.",
+      "options": [
+        { "id": "read", "text": "Nejdřív pochopit, co příkaz udělá" },
+        { "id": "sudo", "text": "Když příkaz selže, pro jistotu ho zopakovat se sudo" },
+        { "id": "repo", "text": "Instalovat programy z repozitářů svého systému" }
+      ],
+      "correct": ["read", "repo"],
+      "explanation": "sudo dává příkazu plnou moc nad systémem, chybu neopravuje."
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "items": [
+    { "id": "system", "label": "Zapsal(a) jsem systém, verzi a procesor.", "required": true },
+    { "id": "php", "label": "Zjistil(a) jsem, jestli je PHP v PATH.", "required": true },
+    { "id": "ports", "label": "Zapsal(a) jsem obsazené porty.", "required": true },
+    { "id": "explain", "label": "U jednoho příkazu umím vysvětlit každou část.", "required": true }
+  ]
+}

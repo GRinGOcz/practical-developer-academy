@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "profiles": [
+    {"id": "windows", "label": "Windows 11", "os": "windows"},
+    {"id": "macos-arm64", "label": "macOS, Apple Silicon (M1 a novější)", "os": "macos"},
+    {"id": "macos-intel", "label": "macOS, procesor Intel", "os": "macos"},
+    {"id": "debian", "label": "Debian", "os": "linux", "family": "apt"},
+    {"id": "ubuntu", "label": "Ubuntu", "os": "linux", "family": "apt"},
+    {"id": "linux-mint", "label": "Linux Mint", "os": "linux", "family": "apt"},
+    {"id": "pop-os", "label": "Pop!_OS", "os": "linux", "family": "apt"},
+    {"id": "arch", "label": "Arch Linux", "os": "linux", "family": "pacman"},
+    {"id": "cachyos", "label": "CachyOS", "os": "linux", "family": "pacman"},
+    {"id": "endeavouros", "label": "EndeavourOS", "os": "linux", "family": "pacman"},
+    {"id": "manjaro", "label": "Manjaro", "os": "linux", "family": "pacman"},
+    {"id": "fedora", "label": "Fedora", "os": "linux", "family": "dnf"},
+    {"id": "rhel", "label": "Red Hat Enterprise Linux", "os": "linux", "family": "dnf"},
+    {"id": "rocky", "label": "Rocky Linux", "os": "linux", "family": "dnf"},
+    {"id": "almalinux", "label": "AlmaLinux", "os": "linux", "family": "dnf"},
+    {"id": "opensuse-leap", "label": "openSUSE Leap", "os": "linux", "family": "zypper"},
+    {"id": "opensuse-tumbleweed", "label": "openSUSE Tumbleweed", "os": "linux", "family": "zypper"},
+    {"id": "alpine", "label": "Alpine Linux", "os": "linux", "family": "apk"},
+    {"id": "void", "label": "Void Linux", "os": "linux", "family": "xbps"},
+    {"id": "other", "label": "Jiný systém", "os": "other"}
+  ]
+}

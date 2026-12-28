@@ -1,0 +1,11 @@
+{layout 'layouts/main.latte'}
+{block title}Nastavení{/block}
+{block content}
+<h1>Nastavení</h1>
+<p n:if="$saved" class="notice" role="status">Volba systému je uložená.</p>
+<p>Vyberte systém, pro který chcete v lekcích vidět příkazy. Může to být i jiný než ten, na kterém akademie běží, třeba domácí server. Volba nemění pokrok.</p>
+<form method="post" action="/settings">
+    <input type="hidden" name="token" value="{$token}">
+    {include 'components/environment.latte', environments: $environments, chosen: $environment}
+</form>
+{/block}

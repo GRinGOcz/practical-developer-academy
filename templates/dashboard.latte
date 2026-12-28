@@ -1,6 +1,7 @@
 {layout 'layouts/main.latte'}
 {block title}Přehled{/block}
 {block content}
+<p n:if="!$environmentChosen" class="notice">Než začnete, <a href="/settings">vyberte svůj operační systém</a>. Podle něj se zobrazí příkazy v lekcích.</p>
 <h1>Přehled</h1>
 
 <section n:if="$continue">

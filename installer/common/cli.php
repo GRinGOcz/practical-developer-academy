@@ -16,7 +16,8 @@ return static function (string $command, bool $deleteData = false, ?string $argu
     $commands = new Commands($system);
 
     $usage = 'Použití (Windows: .\pda místo ./pda): '
-        . './pda install|start|open|stop|status|update|diagnostics|export [soubor]|uninstall [--delete-data]';
+        . './pda install|start|open|stop|status|update|diagnostics|'
+        . 'export [soubor]|serve <lekce>|uninstall [--delete-data]';
 
     try {
         if ($command === 'help') {
@@ -40,6 +41,7 @@ return static function (string $command, bool $deleteData = false, ?string $argu
             'status' => $commands->status(),
             'uninstall' => $commands->uninstall($deleteData),
             'export' => $commands->export($argument),
+            'serve' => $commands->serve($argument),
             default => throw new InvalidArgumentException($usage),
         };
 

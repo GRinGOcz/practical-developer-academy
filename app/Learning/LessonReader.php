@@ -15,6 +15,7 @@ use Pda\Testing\Suite;
  *
  * @phpstan-import-type Question from LessonContent
  * @phpstan-import-type ChecklistItem from LessonContent
+ * @phpstan-import-type Variant from LessonContent
  */
 final class LessonReader
 {
@@ -25,6 +26,10 @@ final class LessonReader
 
     /** @var list<string> */
     private array $errors = [];
+
+    public function __construct(private readonly Environments $environments = new Environments())
+    {
+    }
 
     /** @param string $directory canonical path of the lesson directory */
     public function read(string $directory, string $lessonId): LessonContent
@@ -96,6 +101,8 @@ final class LessonReader
             $this->errors[] = "$lessonId: completion vyžaduje část, která v lekci chybí.";
         }
 
+        $variants = $this->variants($directory, $manifest['variants'] ?? [], $lessonId);
+
         if ($this->errors !== []) {
             throw new InvalidManifest($this->errors);
         }
@@ -113,7 +120,69 @@ final class LessonReader
             $minutes,
             $testCases,
             $profile,
+            $variants,
         );
+    }
+
+    /**
+     * Instructions that differ by operating system. A "planned" variant is never shown, so it
+     * may be written before anyone has tried its commands.
+     *
+     * @return list<Variant>
+     */
+    private function variants(string $directory, mixed $items, string $lessonId): array
+    {
+        if (!is_array($items) || !array_is_list($items)) {
+            $this->errors[] = "$lessonId: variants musí být seznam.";
+            return [];
+        }
+
+        $variants = [];
+        $taken = [];
+        foreach ($items as $index => $item) {
+            $context = "$lessonId: variants[$index]";
+            $item = is_array($item) ? $item : [];
+            $selectors = [];
+            foreach (is_array($item['for'] ?? null) ? $item['for'] : [] as $selector) {
+                if (!is_string($selector) || !$this->environments->knows($selector)) {
+                    $this->errors[] = "$context: neznámé prostředí.";
+                } elseif (isset($taken[$selector])) {
+                    $this->errors[] = "$context: prostředí $selector má dvě varianty.";
+                } else {
+                    $taken[$selector] = true;
+                    $selectors[] = $selector;
+                }
+            }
+            if ($selectors === []) {
+                $this->errors[] = "$context: \"for\" musí jmenovat alespoň jedno prostředí.";
+            }
+
+            $status = $item['status'] ?? null;
+            if (!in_array($status, ['ready', 'planned'], true)) {
+                $this->errors[] = "$context: status musí být ready nebo planned.";
+            }
+            $sources = array_values(array_filter(
+                is_array($item['sources'] ?? null) ? $item['sources'] : [],
+                static fn (mixed $url): bool => is_string($url) && str_starts_with($url, 'https://'),
+            ));
+            $verifiedAt = is_string($item['verifiedAt'] ?? null) ? $item['verifiedAt'] : '';
+            $verifiedOn = is_string($item['verifiedOn'] ?? null) ? $item['verifiedOn'] : '';
+            $unverified = preg_match('/^\d{4}-\d{2}-\d{2}$/D', $verifiedAt) !== 1 || $verifiedOn === '';
+            if ($status === 'ready' && ($unverified || $sources === [])) {
+                $this->errors[] = "$context: hotová varianta potřebuje verifiedAt, verifiedOn a https zdroj.";
+            }
+
+            $variants[] = [
+                'for' => $selectors,
+                'ready' => $status === 'ready',
+                'text' => $this->text($directory, $item['file'] ?? null, "$context: file"),
+                'verifiedAt' => $verifiedAt,
+                'verifiedOn' => $verifiedOn,
+                'sources' => $sources,
+            ];
+        }
+
+        return $variants;
     }
 
     /** @return array<string, string> */

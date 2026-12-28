@@ -1,0 +1,7 @@
+<label>Operační systém
+    <select name="environment" required>
+        <option value="" selected={$chosen === null} disabled>Vyberte…</option>
+        <option n:foreach="$environments as $profile" value="{$profile['id']}" selected={$profile['id'] === $chosen}>{$profile['label']}</option>
+    </select>
+</label>
+<button>Použít</button>

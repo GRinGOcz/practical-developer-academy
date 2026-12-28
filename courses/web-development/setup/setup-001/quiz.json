@@ -1,0 +1,40 @@
+{
+  "questions": [
+    {
+      "id": "file-or-http",
+      "type": "single",
+      "question": "V adrese prohlížeče vidíš file:///… Co to znamená?",
+      "options": [
+        { "id": "server", "text": "Stránku poslal webový server" },
+        { "id": "disk", "text": "Prohlížeč přečetl soubor přímo z disku, bez serveru" },
+        { "id": "internet", "text": "Stránka se stáhla z internetu" }
+      ],
+      "correct": ["disk"],
+      "explanation": "file znamená soubor z disku. Žádný požadavek HTTP neproběhl."
+    },
+    {
+      "id": "port",
+      "type": "single",
+      "question": "K čemu slouží číslo portu v adrese?",
+      "options": [
+        { "id": "computer", "text": "Určuje počítač v síti" },
+        { "id": "program", "text": "Určuje, který program na počítači má požadavek dostat" },
+        { "id": "page", "text": "Určuje, kterou stránku chci" }
+      ],
+      "correct": ["program"],
+      "explanation": "Počítač určuje IP adresa, stránku cesta za lomítkem."
+    },
+    {
+      "id": "process",
+      "type": "multiple",
+      "question": "Co platí, když ukončíš vývojový server? Vyber všechna správná tvrzení.",
+      "options": [
+        { "id": "files", "text": "Soubory stránky zůstanou na disku" },
+        { "id": "down", "text": "Stránka na 127.0.0.1:8000 přestane odpovídat" },
+        { "id": "deleted", "text": "Stránka se smaže" }
+      ],
+      "correct": ["files", "down"],
+      "explanation": "Skončil proces, ne soubory."
+    }
+  ]
+}

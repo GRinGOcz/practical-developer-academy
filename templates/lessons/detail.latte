@@ -24,6 +24,28 @@
 {/if}
 
 {if $tab === 'theory'}
+    {if isset($variants)}
+        <h2 id="system">Postup pro váš systém</h2>
+        <form method="post" action="{$action}/environment">
+            <input type="hidden" name="token" value="{$token}">
+            {include '../components/environment.latte', environments: $environments, chosen: $environment}
+        </form>
+        {if !$allVariants && $environment === null}
+            <p class="notice">Vyberte systém, pro který chcete příkazy vidět. Volbu můžete kdykoli změnit.</p>
+        {elseif !$allVariants && $variants === []}
+            <p class="notice">Pro tento systém zatím nemám ověřený postup. Platí výklad výše, příkazy z jiného systému nepřebírejte.</p>
+        {/if}
+        {foreach $variants as $variant}
+            <h3>{$variant['label']}</h3>
+            <div class="lesson-content">{$variant['html']}</div>
+            <p class="context">Ověřeno {$variant['verifiedAt']}: {$variant['verifiedOn']}. Zdroje:
+                {foreach $variant['sources'] as $url}<a href={$url} rel="noreferrer">{$url}</a>{sep}, {/sep}{/foreach}</p>
+        {/foreach}
+        <p>
+            {if $allVariants}<a href="?tab=theory#system">Jen můj systém</a>
+            {else}<a href="?tab=theory&all=1#system">Zobrazit všechny varianty</a>{/if}
+        </p>
+    {/if}
     <form method="post" action="{$action}/reading">
         <input type="hidden" name="token" value="{$token}">
         <p><button class="primary">{$progress['reading_version'] === $content->contentVersion ? 'Přečteno ✓' : 'Mám přečteno'}</button></p>

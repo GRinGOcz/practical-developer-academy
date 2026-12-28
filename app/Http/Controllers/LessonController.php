@@ -12,6 +12,7 @@ use Pda\Http\Response;
 use Pda\Http\View;
 use Pda\Infrastructure\Logger;
 use Pda\Infrastructure\SafePath;
+use Pda\Learning\Environments;
 use Pda\Learning\LessonCatalog;
 use Pda\Learning\LessonContent;
 use Pda\Learning\LessonReader;
@@ -38,6 +39,7 @@ final readonly class LessonController
     /** Messages shown after a redirect; the query string only carries the key. */
     private const NOTICES = [
         'read' => 'Označeno jako přečtené.',
+        'environment' => 'Volba systému je uložená.',
         'quiz' => 'Odpovědi vyhodnoceny.',
         'saved' => 'Uloženo.',
         'ready' => 'Pracovní složka je připravená.',
@@ -64,6 +66,7 @@ final readonly class LessonController
         private View $view,
         private Csrf $csrf,
         private Logger $logger,
+        private Environments $environments,
         private string $coursesDir,
     ) {
     }
@@ -107,15 +110,18 @@ final readonly class LessonController
             'progress' => $progress,
             'outdated' => $progress['completed_content_version'] !== null
                 && $progress['completed_content_version'] < $content->contentVersion,
-        ] + $this->tabData($tab, $courseId, $lessonId, $content));
+        ] + $this->tabData($tab, $courseId, $lessonId, $content)
+          + ($tab === 'theory' ? $this->variantData($content, ($request->query['all'] ?? null) === '1') : []));
     }
 
     /** The whole lesson as Markdown, for copying. Hints stay hidden until revealed in the lesson. */
     public function markdown(string $courseId, string $lessonId): Response
     {
         [, $content] = $this->ready($courseId, $lessonId);
+        $chosen = $this->repository->environment();
+        $variant = $chosen === null ? null : $this->environments->match($content->variants, $chosen);
         $text = implode("\n\n", [
-            "# Teorie\n\n" . trim($content->texts['theory']),
+            "# Teorie\n\n" . trim($content->texts['theory'] . "\n\n" . ($variant['text'] ?? '')),
             "# Ukázky\n\n" . trim($content->texts['examples']),
             "# Zadání\n\n" . trim($content->texts['assignment']),
             "# Shrnutí\n\n" . trim($content->texts['summary']),
@@ -135,6 +141,7 @@ final readonly class LessonController
             'quiz' => $this->quiz($courseId, $lessonId, $content, $list('answers')),
             'checklist' => $this->checklist($courseId, $lessonId, $content, $list('items')),
             'hint' => $this->hint($courseId, $lessonId, $content),
+            'environment' => $this->environment($post['environment'] ?? null),
             'test' => $this->test($courseId, $lessonId, $content),
             'test-cancel' => $this->cancelTest($courseId, $lessonId),
             'workspace' => $this->workspace($courseId, $lesson, $content, copy: false),
@@ -148,6 +155,40 @@ final readonly class LessonController
         $query = http_build_query(array_filter(['tab' => $tab, 'notice' => $notice]));
 
         return new Response(303, '', ['Location' => "/courses/$courseId/lessons/$lessonId?$query"]);
+    }
+
+    /** @return array<string, mixed> empty when the lesson is the same on every system */
+    private function variantData(LessonContent $content, bool $all): array
+    {
+        if ($content->variants === []) {
+            return [];
+        }
+        $chosen = $this->repository->environment();
+        $match = $chosen === null ? null : $this->environments->match($content->variants, $chosen);
+        $shown = $all
+            ? array_values(array_filter($content->variants, fn (array $v): bool => $v['ready']))
+            : ($match === null ? [] : [$match]);
+
+        return [
+            'environments' => $this->environments->all(),
+            'environment' => $chosen,
+            'allVariants' => $all,
+            'variants' => array_map(fn (array $variant): array => $variant + [
+                'label' => $this->environments->describe($variant['for']),
+                'html' => new Html($this->markdown->render($variant['text'])['html']),
+            ], $shown),
+        ];
+    }
+
+    /** @return array{string, string} */
+    private function environment(mixed $id): array
+    {
+        if (!is_string($id) || $this->environments->profile($id) === null) {
+            throw new HttpError(422);
+        }
+        $this->repository->setEnvironment($id);
+
+        return ['theory', 'environment'];
     }
 
     /** @return array<string, mixed> */
