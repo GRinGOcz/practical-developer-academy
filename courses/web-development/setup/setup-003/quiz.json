@@ -1,0 +1,40 @@
+{
+  "questions": [
+    {
+      "id": "listen",
+      "type": "single",
+      "question": "Který řádek nechá server dostupný jen z tvého počítače?",
+      "options": [
+        { "id": "all", "text": "Listen 8008" },
+        { "id": "local", "text": "Listen 127.0.0.1:8008" },
+        { "id": "any", "text": "Listen 0.0.0.0:8008" }
+      ],
+      "correct": ["local"],
+      "explanation": "Bez adresy nebo s 0.0.0.0 server čeká na všech síťových rozhraních."
+    },
+    {
+      "id": "source",
+      "type": "single",
+      "question": "Ve zdrojovém kódu stránky v prohlížeči vidíš <?php. Co to znamená?",
+      "options": [
+        { "id": "ok", "text": "Je to v pořádku, PHP vykoná prohlížeč" },
+        { "id": "raw", "text": "Server poslal soubor bez vykonání PHP" },
+        { "id": "cache", "text": "Prohlížeč má starou verzi stránky" }
+      ],
+      "correct": ["raw"],
+      "explanation": "Prohlížeč PHP neumí. Kód musí vykonat server."
+    },
+    {
+      "id": "config",
+      "type": "multiple",
+      "question": "Co patří k bezpečné úpravě konfigurace? Vyber všechny správné možnosti.",
+      "options": [
+        { "id": "backup", "text": "Zálohovat soubor před úpravou" },
+        { "id": "test", "text": "Zkontrolovat syntaxi před spuštěním" },
+        { "id": "open", "text": "Povolit všem zápis do všech složek" }
+      ],
+      "correct": ["backup", "test"],
+      "explanation": "Plošná práva problém neřeší a otevírají další."
+    }
+  ]
+}

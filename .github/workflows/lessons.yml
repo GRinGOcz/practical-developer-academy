@@ -1,0 +1,36 @@
+# Tries the installation lessons on real Windows and macOS. Large downloads, so only when they change.
+name: Lessons
+on:
+  push:
+    paths: ['courses/web-development/setup/**', 'tests/E2E/setup*', '.github/workflows/lessons.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v7
+      - name: Lesson 00.03 (XAMPP)
+        shell: powershell
+        run: |
+          try { .\tests\E2E\setup003.ps1 }
+          catch { Write-Host "::error title=setup-003::$($_.Exception.Message -replace "`r?`n", ' ')"; exit 1 }
+
+  macos:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Lesson 00.03 (Homebrew)
+        run: |
+          if ! sh tests/E2E/setup003.sh > log.txt 2>&1; then
+            cat log.txt
+            echo "::error title=setup-003::$(tail -n 8 log.txt | tr '\n' ' ')"
+            exit 1
+          fi
+          cat log.txt

@@ -1,0 +1,48 @@
+Na macOS použijeme **Homebrew**, správce balíčků, který není součástí systému. Pokud příkaz
+`command -v brew` z minulé lekce nic nevypsal, nainstaluj ho nejdřív podle <https://brew.sh>.
+Příkazy zadávej bez `sudo`.
+
+**1. Instalace**
+
+```sh
+brew install php httpd
+```
+
+**2. Server jen pro tento počítač, port 8008, a zapnutí PHP**
+
+Uprav konfiguraci jen jednou. Nejdřív se uloží záloha. Celý blok zadej do stejného okna terminálu.
+
+```sh
+conf="$(brew --prefix)/etc/httpd/httpd.conf"
+cp "$conf" "$conf.zaloha"
+sed -i '' 's/^Listen 8080$/Listen 127.0.0.1:8008/' "$conf"
+printf 'LoadModule php_module %s/opt/php/lib/httpd/modules/libphp.so\n<FilesMatch \\.php$>\n    SetHandler application/x-httpd-php\n</FilesMatch>\nDirectoryIndex index.php index.html\n' "$(brew --prefix)" >> "$conf"
+"$(brew --prefix)/bin/apachectl" configtest
+```
+
+Poslední příkaz má odpovědět `Syntax OK`. Celá cesta je tu proto, že macOS má i vlastní Apache.
+
+**3. Složka webu**
+
+```sh
+mkdir -p "$(brew --prefix)/var/www/vizitka"
+```
+
+Zkopíruj do ní svůj `index.php`, například `cp index.php "$(brew --prefix)/var/www/vizitka/"` spuštěné
+v pracovní složce.
+
+**4. Spuštění**
+
+```sh
+brew services start httpd
+```
+
+Otevři <http://127.0.0.1:8008/vizitka/>.
+
+**5. Zastavení**
+
+```sh
+brew services stop httpd
+```
+
+**Návrat do původního stavu:** `brew uninstall httpd php`.

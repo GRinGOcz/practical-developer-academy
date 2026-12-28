@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "id": "setup-003",
+  "contentVersion": 1,
+  "estimatedMinutes": 75,
+  "files": {
+    "theory": "theory.md",
+    "examples": "examples.md",
+    "assignment": "assignment.md",
+    "hints": "hints.md",
+    "summary": "summary.md",
+    "quiz": "quiz.json",
+    "checklist": "checklist.json"
+  },
+  "workspace": {
+    "starterPath": "starter",
+    "entrypoint": "index.php"
+  },
+  "completion": {
+    "requireReading": true,
+    "requireQuiz": true,
+    "requireChecklist": true,
+    "requireTests": false
+  },
+  "variants": [
+    {
+      "for": [
+        "family:apt"
+      ],
+      "file": "variants/apt.md",
+      "status": "ready",
+      "verifiedAt": "2026-12-28",
+      "verifiedOn": "Debian 13 a Ubuntu 26.04 v kontejneru; Apache spuštěn přímo, ne přes systemd",
+      "sources": [
+        "https://wiki.debian.org/Apache",
+        "https://documentation.ubuntu.com/server/how-to/web-services/install-apache2/"
+      ]
+    },
+    {
+      "for": [
+        "family:dnf"
+      ],
+      "file": "variants/dnf.md",
+      "status": "ready",
+      "verifiedAt": "2026-12-28",
+      "verifiedOn": "Fedora 45 v kontejneru; Apache spuštěn přímo, ne přes systemd a bez SELinux",
+      "sources": [
+        "https://docs.fedoraproject.org/en-US/quick-docs/getting-started-with-apache-http-server/"
+      ]
+    },
+    {
+      "for": [
+        "family:zypper"
+      ],
+      "file": "variants/zypper.md",
+      "status": "ready",
+      "verifiedAt": "2026-12-28",
+      "verifiedOn": "openSUSE Leap 16.1 a Tumbleweed v kontejneru; Apache spuštěn přímo, ne přes systemd a bez SELinux",
+      "sources": [
+        "https://doc.opensuse.org/documentation/leap/reference/html/book-reference/cha-apache2.html"
+      ]
+    },
+    {
+      "for": [
+        "family:pacman"
+      ],
+      "file": "variants/pacman.md",
+      "status": "ready",
+      "verifiedAt": "2026-12-28",
+      "verifiedOn": "Arch Linux v kontejneru; Apache spuštěn přímo, ne přes systemd",
+      "sources": [
+        "https://wiki.archlinux.org/title/Apache_HTTP_Server"
+      ]
+    },
+    {
+      "for": [
+        "os:windows"
+      ],
+      "file": "variants/windows.md",
+      "status": "planned"
+    },
+    {
+      "for": [
+        "os:macos"
+      ],
+      "file": "variants/macos.md",
+      "status": "planned"
+    }
+  ]
+}

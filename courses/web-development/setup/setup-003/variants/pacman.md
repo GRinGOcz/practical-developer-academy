@@ -1,0 +1,45 @@
+Volba `-Syu` nejdřív aktualizuje celý systém. Na Archu a příbuzných se balíčky bez aktualizace neinstalují. Úpravy konfigurace proveď jen jednou, proto si nejdřív děláme zálohu.
+
+**1. Instalace**
+
+```sh
+sudo pacman -Syu --needed apache php php-apache
+```
+
+**2. Server jen pro tento počítač, port 8008**
+
+Bez této úpravy by Apache poslouchal na všech síťových rozhraních a viděli by ho i ostatní v síti.
+
+```sh
+sudo cp /etc/httpd/conf/httpd.conf /etc/httpd/conf/httpd.conf.zaloha
+sudo sed -i 's/^Listen 80$/Listen 127.0.0.1:8008/' /etc/httpd/conf/httpd.conf
+sudo sed -i 's/^LoadModule mpm_event_module/#LoadModule mpm_event_module/' /etc/httpd/conf/httpd.conf
+sudo sed -i 's/^#LoadModule mpm_prefork_module/LoadModule mpm_prefork_module/' /etc/httpd/conf/httpd.conf
+printf 'LoadModule php_module modules/libphp.so\nInclude conf/extra/php_module.conf\n' | sudo tee -a /etc/httpd/conf/httpd.conf
+sudo apachectl configtest
+```
+
+**3. Složka webu, do které smíš zapisovat**
+
+```sh
+sudo install -d -o "$USER" /srv/http/vizitka
+```
+
+Zkopíruj do ní svůj `index.php` z pracovní složky, třeba `cp index.php /srv/http/vizitka/` spuštěné v pracovní složce.
+
+**4. Spuštění**
+
+```sh
+sudo systemctl start httpd
+systemctl status httpd --no-pager
+```
+
+Otevři <http://127.0.0.1:8008/vizitka/>.
+
+**5. Zastavení**
+
+```sh
+sudo systemctl stop httpd
+```
+
+**Návrat do původního stavu:** `sudo pacman -Rs apache php-apache` odinstaluje programy. Složku `/srv/http/vizitka` smaž, jen když v ní nic nepotřebuješ.

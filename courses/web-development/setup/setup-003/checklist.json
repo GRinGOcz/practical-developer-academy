@@ -1,0 +1,8 @@
+{
+  "items": [
+    { "id": "page", "label": "Stránku jsem otevřel(a) na http://127.0.0.1:8008/vizitka/ a viděl(a) verzi PHP.", "required": true },
+    { "id": "local", "label": "Server poslouchá jen na 127.0.0.1, ověřil(a) jsem to výpisem portů.", "required": true },
+    { "id": "source", "label": "Ve zdrojovém kódu stránky není žádné PHP.", "required": true },
+    { "id": "restart", "label": "Server jsem zastavil(a) a znovu spustil(a).", "required": true }
+  ]
+}
