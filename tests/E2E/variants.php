@@ -22,7 +22,8 @@ foreach (glob(dirname(__DIR__, 2) . "/courses/web-development/setup/*/variants/$
             $exit = $process === false ? 127 : proc_close($process);
             // Looking for a program that is not installed is a valid answer, not a broken command.
             if ($exit !== 0 && !preg_match('/^(command -v|Get-Command) /', $command)) {
-                echo "FAILED with exit code $exit\n";
+                // An annotation is readable without logging in to GitHub.
+                echo "::error title=Lesson command::$command (exit code $exit)\n";
                 $failed++;
             }
         }

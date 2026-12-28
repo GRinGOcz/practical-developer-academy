@@ -9,5 +9,6 @@ U hledání programu je prázdný výsledek odpověď: program v PATH není. Zap
 
 ## Ve výpisu portů se nevyznám
 
-Hledej jen číslo za poslední dvojtečkou u místní adresy. Adresa `127.0.0.1` znamená, že program přijímá
+Hledej jen číslo portu u místní adresy: na Linuxu za poslední dvojtečkou, na macOS za poslední tečkou, na
+Windows ve sloupci `LocalPort`. Adresa `127.0.0.1` znamená, že program přijímá
 spojení jen z tvého počítače; `0.0.0.0` nebo `*`, že i z okolní sítě.
