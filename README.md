@@ -80,6 +80,13 @@ Profily systémů jsou v `courses/environments.json`. Lekce je jmenuje v `lesson
 (ID profilu, `family:apt` nebo `os:linux`). Vybere se nejpřesnější varianta se stavem `ready`; ta musí
 mít datum, prostředí ověření a zdroj. Příkazy se nikdy nespouštějí z aplikace, student je kopíruje.
 
+## Konfigurátor serveru
+
+Stránka **Konfigurátor serveru** (`/server`) složí postup pro vlastní Apache s PHP a volitelně MariaDB.
+Jen ukazuje příkazy, nic nespouští. Část s Apache a PHP bere z lekce 00.03, databázi z
+`courses/web-development/server/database.json`. MariaDB je ověřená v kontejnerech Linuxu (bez systemd a
+SELinux), pro Windows a macOS zatím ověřený postup databáze není.
+
 ## Pracovní složka
 
 Tvůj kód je v adresáři `workspace/` (cesta je v `.env` jako `PDA_WORKSPACE_DIR`). Lekce ho vytvoří ze

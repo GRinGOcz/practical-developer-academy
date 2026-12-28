@@ -87,6 +87,25 @@ final class EnvironmentTest extends TestCase
         self::assertSame('in_progress', $study->progress('web-development', 'web-001')['state']);
     }
 
+    public function testConfiguratorPutsTogetherOnlyWhatBelongsToTheSystem(): void
+    {
+        $arch = $this->page('/server', ['system' => 'cachyos', 'database' => '1']);
+        self::assertStringContainsString('php-apache', $arch);
+        self::assertStringContainsString('mariadb-install-db', $arch);
+        self::assertStringNotContainsString('apt install', $arch);
+        self::assertStringNotContainsString('mariadb', $this->page('/server', ['system' => 'cachyos']));
+
+        $alpine = $this->page('/server', ['system' => 'alpine', 'database' => '1']);
+        self::assertStringContainsString('nemám ověřený postup', $alpine);
+        self::assertStringNotContainsString('sudo ', $alpine);
+
+        $windows = $this->page('/server', ['system' => 'windows']);
+        self::assertStringContainsString('apachefriends.org', $windows);
+
+        // Nothing chosen and nothing saved: ask, do not guess.
+        self::assertStringNotContainsString('sudo ', $this->page('/server', ['system' => 'beos']));
+    }
+
     public function testTheMostPreciseReadyVariantWins(): void
     {
         $variant = fn (string $selector, bool $ready = true): array => ['for' => [$selector], 'ready' => $ready,

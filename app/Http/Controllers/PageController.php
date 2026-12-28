@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pda\Http\Controllers;
 
+use Latte\Runtime\Html;
 use Pda\Http\Csrf;
 use Pda\Http\HttpError;
 use Pda\Http\Request;
@@ -11,6 +12,8 @@ use Pda\Http\Response;
 use Pda\Http\View;
 use Pda\Learning\Environments;
 use Pda\Learning\LessonCatalog;
+use Pda\Learning\LessonReader;
+use Pda\Learning\MarkdownRenderer;
 use Pda\Progress\ProgressRepository;
 use Pda\Progress\StudyRepository;
 use Pda\Testing\TestRunRepository;
@@ -28,6 +31,9 @@ final readonly class PageController
         private View $view,
         private Environments $environments,
         private Csrf $csrf,
+        private LessonReader $reader,
+        private MarkdownRenderer $markdown,
+        private string $courseDir,
     ) {
     }
 
@@ -54,6 +60,42 @@ final readonly class PageController
             'environment' => $this->study->environment(),
             'saved' => ($request->query['saved'] ?? null) === '1',
             'token' => $this->csrf->token(),
+        ]);
+    }
+
+    /**
+     * Puts together the commands for the student's own server. It only shows them; the web part
+     * is the one lesson 00.03 teaches, so there is a single place to keep it correct.
+     */
+    public function server(Request $request): Response
+    {
+        $system = $request->query['system'] ?? null;
+        $system = is_string($system) && $this->environments->profile($system) !== null
+            ? $system
+            : $this->study->environment();
+        $database = ($request->query['database'] ?? null) === '1';
+
+        $steps = [];
+        if ($system !== null) {
+            $steps['Apache a PHP'] = $this->reader->read("{$this->courseDir}/setup/setup-003", 'setup-003')->variants;
+            if ($database) {
+                $steps['MariaDB (databáze)'] = $this->reader->variantFile("{$this->courseDir}/server", 'database.json');
+            }
+        }
+
+        return $this->view->render('server.latte', [
+            'active' => 'server',
+            'environments' => $this->environments->all(),
+            'environment' => $system,
+            'os' => $system === null ? null : $this->environments->profile($system)['os'] ?? null,
+            'database' => $database,
+            'steps' => array_map(function (array $variants) use ($system): ?array {
+                $variant = $this->environments->match($variants, (string) $system);
+
+                return $variant === null ? null : $variant + [
+                    'html' => new Html($this->markdown->render($variant['text'])['html']),
+                ];
+            }, $steps),
         ]);
     }
 

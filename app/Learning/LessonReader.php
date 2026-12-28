@@ -125,6 +125,23 @@ final class LessonReader
     }
 
     /**
+     * Variants kept outside a lesson, in a JSON file with a "variants" list.
+     *
+     * @return list<Variant>
+     */
+    public function variantFile(string $directory, string $file): array
+    {
+        $this->errors = [];
+        $data = $this->json($directory, $file);
+        $variants = $this->variants($directory, $data['variants'] ?? null, $file);
+        if ($this->errors !== []) {
+            throw new InvalidManifest($this->errors);
+        }
+
+        return $variants;
+    }
+
+    /**
      * Instructions that differ by operating system. A "planned" variant is never shown, so it
      * may be written before anyone has tried its commands.
      *

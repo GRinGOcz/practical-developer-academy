@@ -1,0 +1,40 @@
+{layout 'layouts/main.latte'}
+{block title}Konfigurátor serveru{/block}
+{block content}
+<h1>Konfigurátor serveru</h1>
+<p>Složí postup pro váš vlastní vývojový server. Nic neinstaluje: příkazy si projdete a spustíte sami ve svém terminálu. Co který znamená, vysvětlují lekce <a href="/courses/web-development/lessons/setup-002">00.02</a> a <a href="/courses/web-development/lessons/setup-003">00.03</a>.</p>
+
+<form method="get" action="/server">
+    <p><label>Operační systém
+        <select name="system" required>
+            <option value="" selected={$environment === null} disabled>Vyberte…</option>
+            <option n:foreach="$environments as $profile" value="{$profile['id']}" selected={$profile['id'] === $environment}>{$profile['label']}</option>
+        </select>
+    </label></p>
+    <label class="option"><input type="checkbox" checked disabled> <span>Apache a PHP</span></label>
+    <label class="option"><input type="checkbox" name="database" value="1" checked={$database}> <span>MariaDB, databáze kompatibilní s MySQL (nepovinné)</span></label>
+    <p><button class="primary">Sestavit postup</button></p>
+</form>
+
+{if $os === 'windows'}
+    <h2>Doporučení: XAMPP</h2>
+    <p>Jeden instalátor s Apache, PHP i databází. Stáhněte verzi s PHP 8.4 nebo novějším z <a href="https://www.apachefriends.org/download.html" rel="noreferrer">oficiální stránky XAMPP</a>. Po instalaci nepovolujte v bráně firewall veřejné sítě.</p>
+{elseif $os === 'macos'}
+    <h2>Doporučení: Homebrew</h2>
+    <p>Správce balíčků z <a href="https://brew.sh" rel="noreferrer">brew.sh</a>. Když chcete jeden instalátor s klikáním, dá se použít i <a href="https://www.apachefriends.org/download.html" rel="noreferrer">XAMPP</a>.</p>
+{elseif $os === 'linux'}
+    <h2>Doporučení: balíčky vaší distribuce</h2>
+    <p>Opravy pak dostáváte spolu se systémem. XAMPP na Linuxu nedoporučuji, na některých distribucích se nespustí.</p>
+{/if}
+
+{foreach $steps as $label => $step}
+    <h2>{$label}</h2>
+    {if $step === null}
+        <p class="notice">Pro tento systém zatím nemám ověřený postup. Příkazy z jiného systému nepřebírejte.</p>
+    {else}
+        <div class="lesson-content">{$step['html']}</div>
+        <p class="context">Ověřeno {$step['verifiedAt']}: {$step['verifiedOn']}. Zdroje:
+            {foreach $step['sources'] as $url}<a href={$url} rel="noreferrer">{$url}</a>{sep}, {/sep}{/foreach}</p>
+    {/if}
+{/foreach}
+{/block}

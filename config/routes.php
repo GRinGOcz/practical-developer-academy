@@ -24,6 +24,7 @@ return static function (Router $router, PageController $pages, LessonController 
         '/courses/{courseId}/lessons/{lessonId}/{action}',
         fn (array $p, Request $r): Response => $lessons->act($p['courseId'], $p['lessonId'], $p['action'], $r),
     );
+    $router->get('/server', fn (array $p, Request $r): Response => $pages->server($r));
     $router->get('/settings', fn (array $p, Request $r): Response => $pages->settings($r));
     $router->post('/settings', fn (array $p, Request $r): Response => $pages->saveSettings($r));
     $router->get('/tests', fn (): Response => $pages->tests());

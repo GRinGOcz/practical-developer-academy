@@ -52,6 +52,9 @@ final class Application
             $view,
             $environments,
             $csrf,
+            $reader,
+            new MarkdownRenderer(),
+            $config->rootDir . '/courses/web-development',
         );
         $lessons = new LessonController(
             $catalog,
