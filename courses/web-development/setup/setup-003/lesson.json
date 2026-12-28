@@ -77,14 +77,25 @@
         "os:windows"
       ],
       "file": "variants/windows.md",
-      "status": "planned"
+      "status": "ready",
+      "verifiedAt": "2026-12-28",
+      "verifiedOn": "Windows Server 2025 v CI s tichou instalací XAMPP 8.4.29; klikací kroky a Windows 11 nevyzkoušeny",
+      "sources": [
+        "https://www.apachefriends.org/faq_windows.html"
+      ]
     },
     {
       "for": [
-        "os:macos"
+        "macos-arm64"
       ],
       "file": "variants/macos.md",
-      "status": "planned"
+      "status": "ready",
+      "verifiedAt": "2026-12-28",
+      "verifiedOn": "macOS 15 na Apple Silicon v CI",
+      "sources": [
+        "https://formulae.brew.sh/formula/httpd",
+        "https://formulae.brew.sh/formula/php"
+      ]
     }
   ]
 }

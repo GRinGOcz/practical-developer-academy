@@ -11,8 +11,8 @@ v lekcích zobrazují příkazy. Ostatní lekce jsou zatím jen v osnově. Kontr
 
 Postupy v lekci 00.02 jsou ověřené pro rodiny APT, pacman, DNF, Zypper, pro macOS 15 (v CI) a pro
 Windows (v CI na Windows Server, ne na Windows 11). Instalace Apache a PHP v lekci 00.03 je ověřená v kontejnerech
-Linuxu (bez systemd a SELinux). Postupy 00.03 pro Windows (XAMPP) a macOS (Homebrew) zatím čekají na
-zkoušku v CI. Pro Alpine a Void postup není, student dostane jen společný výklad.
+Linuxu (bez systemd a SELinux). Postupy 00.03 pro Windows (XAMPP) a Mac s Apple Silicon (Homebrew) prošly v CI. Pro Mac s
+procesorem Intel postup 00.03 není. Pro Alpine a Void postup není, student dostane jen společný výklad.
 
 | Ověřeno | Neověřeno |
 |---|---|

@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-// Runs the read-only commands of a lesson variant on this computer, so a variant can be marked
-// "ready" only after they worked. Usage: php tests/E2E/variants.php windows|macos
+// Runs the read-only commands of lesson 00.02 on this computer, so a variant can be marked "ready"
+// only after they worked. Lessons that install things are tried by the Lessons workflow instead. Usage: php tests/E2E/variants.php windows|macos
 
 $system = $argv[1] ?? '';
 if (!in_array($system, ['windows', 'macos'], true)) {
     exit("Usage: php tests/E2E/variants.php windows|macos\n");
 }
 $failed = 0;
-foreach (glob(dirname(__DIR__, 2) . "/courses/web-development/setup/*/variants/$system.md") ?: [] as $file) {
+foreach (glob(dirname(__DIR__, 2) . "/courses/web-development/setup/setup-002/variants/$system.md") ?: [] as $file) {
     preg_match_all('/^```(?:sh|powershell)\r?\n(.*?)^```/ms', (string) file_get_contents($file), $blocks);
     foreach ($blocks[1] as $block) {
         foreach (array_filter(array_map(trim(...), explode("\n", $block))) as $command) {
