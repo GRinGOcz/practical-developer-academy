@@ -1,4 +1,4 @@
-# Runs the Windows instructions of lesson 00.03 on a throwaway machine (CI) and checks the result.
+# Runs the Windows instructions of lessons 00.03 to 00.05 on a throwaway machine (CI) and checks the result.
 # The XAMPP installer is run unattended; a student clicks through it instead.
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
@@ -9,15 +9,19 @@ $installer = Join-Path $env:RUNNER_TEMP "xampp.exe"
 if ($LASTEXITCODE -ne 0) { throw "Download failed" }
 Start-Process -Wait $installer -ArgumentList "--mode", "unattended", "--unattendedmodeui", "none"
 
-$lesson = Get-Content -Raw "courses\web-development\setup\setup-003\variants\windows.md"
-foreach ($block in [regex]::Matches($lesson, '(?ms)^```powershell\r?\n(.*?)^```')) {
-    foreach ($command in $block.Groups[1].Value -split "`r?`n" | Where-Object { $_ }) {
-        Write-Host "> $command"
-        $global:LASTEXITCODE = 0
-        Invoke-Expression $command
-        if ($LASTEXITCODE -ne 0) { throw "Command failed: $command" }
+function Invoke-Lesson($id) {
+    $lesson = Get-Content -Raw "courses\web-development\setup\$id\variants\windows.md"
+    foreach ($block in [regex]::Matches($lesson, '(?ms)^```powershell\r?\n(.*?)^```')) {
+        foreach ($command in $block.Groups[1].Value -split "`r?`n" | Where-Object { $_ }) {
+            Write-Host "$id > $command"
+            $global:LASTEXITCODE = 0
+            Invoke-Expression $command
+            if ($LASTEXITCODE -ne 0) { throw "$id command failed: $command" }
+        }
     }
 }
+
+Invoke-Lesson "setup-003"
 
 Copy-Item "courses\web-development\setup\setup-003\starter\index.php" C:\xampp\htdocs\vizitka\
 $apache = Start-Process -PassThru C:\xampp\apache\bin\httpd.exe
@@ -28,4 +32,12 @@ $open = Get-NetTCPConnection -State Listen -OwningProcess (Get-Process httpd).Id
 Stop-Process -Name httpd -Force
 if (($page -join "`n") -notmatch "PHP 8\.") { throw "PHP did not run: $page" }
 if ($open) { throw "Apache listens beyond this computer: $($open | Out-String)" }
+Invoke-Lesson "setup-004"
+Invoke-Lesson "setup-005"
+Set-Content C:\xampp\dilna\index.php '<?php echo "dilna ", PHP_VERSION;'
+$apache = Start-Process -PassThru C:\xampp\apache\bin\httpd.exe
+Start-Sleep 5
+$page = & curl.exe -fsS http://127.0.0.1:8008/
+Stop-Process -Name httpd -Force
+if (($page -join "`n") -notmatch "dilna 8\.") { throw "Lesson 00.05 page wrong: $page" }
 Write-Host "ok"

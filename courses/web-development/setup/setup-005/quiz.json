@@ -1,0 +1,74 @@
+{
+  "questions": [
+    {
+      "id": "root",
+      "type": "single",
+      "question": "Co určuje DocumentRoot?",
+      "options": [
+        {
+          "id": "port",
+          "text": "Port serveru"
+        },
+        {
+          "id": "folder",
+          "text": "Složku, ze které se vydávají soubory"
+        },
+        {
+          "id": "user",
+          "text": "Uživatele, pod kterým server běží"
+        }
+      ],
+      "correct": [
+        "folder"
+      ],
+      "explanation": "Port nastavuje Listen."
+    },
+    {
+      "id": "order",
+      "type": "single",
+      "question": "Jaké je bezpečné pořadí?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Úprava, restart, záloha"
+        },
+        {
+          "id": "b",
+          "text": "Záloha, úprava, kontrola syntaxe, restart"
+        },
+        {
+          "id": "c",
+          "text": "Úprava, restart, kontrola syntaxe"
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "explanation": "Kontrola před restartem ušetří výpadek."
+    },
+    {
+      "id": "reload",
+      "type": "multiple",
+      "question": "Co platí o reload? Vyber všechny správné možnosti.",
+      "options": [
+        {
+          "id": "config",
+          "text": "Načte nové nastavení"
+        },
+        {
+          "id": "keep",
+          "text": "Nepřeruší běžící spojení"
+        },
+        {
+          "id": "fix",
+          "text": "Opraví chyby v konfiguraci"
+        }
+      ],
+      "correct": [
+        "config",
+        "keep"
+      ],
+      "explanation": "Chyby musíš opravit sám(a)."
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "questions": [
+    {
+      "id": "sapi",
+      "type": "single",
+      "question": "Co znamená, že PHP běží jako cli?",
+      "options": [
+        {
+          "id": "web",
+          "text": "Spustil ho webový server"
+        },
+        {
+          "id": "terminal",
+          "text": "Spustil jsi ho v terminálu"
+        },
+        {
+          "id": "browser",
+          "text": "Běží v prohlížeči"
+        }
+      ],
+      "correct": [
+        "terminal"
+      ],
+      "explanation": "CLI je příkazová řádka."
+    },
+    {
+      "id": "ini",
+      "type": "single",
+      "question": "Skript v terminálu funguje, na webu hlásí chybějící rozšíření. Co je nejpravděpodobnější?",
+      "options": [
+        {
+          "id": "ini",
+          "text": "Web čte jiné nastavení nebo má jiné rozšíření"
+        },
+        {
+          "id": "cache",
+          "text": "Prohlížeč má starou stránku"
+        },
+        {
+          "id": "syntax",
+          "text": "Ve skriptu je překlep"
+        }
+      ],
+      "correct": [
+        "ini"
+      ],
+      "explanation": "Terminál a web mohou mít různé php.ini."
+    },
+    {
+      "id": "builtin",
+      "type": "multiple",
+      "question": "Co platí o php -S? Vyber všechny správné možnosti.",
+      "options": [
+        {
+          "id": "test",
+          "text": "Hodí se na zkoušení"
+        },
+        {
+          "id": "prod",
+          "text": "Hodí se pro veřejný web"
+        },
+        {
+          "id": "folder",
+          "text": "Ukazuje složku, ve které jsem ho spustil"
+        }
+      ],
+      "correct": [
+        "test",
+        "folder"
+      ],
+      "explanation": "Na veřejný web nepatří."
+    }
+  ]
+}

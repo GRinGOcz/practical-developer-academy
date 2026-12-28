@@ -1,0 +1,73 @@
+{
+  "questions": [
+    {
+      "id": "fpm",
+      "type": "single",
+      "question": "Kdo na tomto serveru vykonává PHP?",
+      "options": [
+        {
+          "id": "nginx",
+          "text": "Nginx"
+        },
+        {
+          "id": "fpm",
+          "text": "PHP-FPM"
+        },
+        {
+          "id": "browser",
+          "text": "Prohlížeč"
+        }
+      ],
+      "correct": [
+        "fpm"
+      ],
+      "explanation": "Nginx mu jen předává požadavek."
+    },
+    {
+      "id": "gateway",
+      "type": "single",
+      "question": "Co nejspíš znamená 502 Bad Gateway?",
+      "options": [
+        {
+          "id": "file",
+          "text": "Soubor neexistuje"
+        },
+        {
+          "id": "upstream",
+          "text": "Nginx se nedovolal na PHP-FPM"
+        },
+        {
+          "id": "port",
+          "text": "Prohlížeč použil špatný port"
+        }
+      ],
+      "correct": [
+        "upstream"
+      ],
+      "explanation": "Zkontroluj, že služba běží a cesta k socketu sedí."
+    },
+    {
+      "id": "ports",
+      "type": "single",
+      "question": "Proč mají Apache a Nginx různé porty?",
+      "options": [
+        {
+          "id": "one",
+          "text": "Na jedné adrese a portu může čekat jen jeden program"
+        },
+        {
+          "id": "speed",
+          "text": "Aby byly rychlejší"
+        },
+        {
+          "id": "php",
+          "text": "PHP to vyžaduje"
+        }
+      ],
+      "correct": [
+        "one"
+      ],
+      "explanation": "Proto 8008 a 8009."
+    }
+  ]
+}

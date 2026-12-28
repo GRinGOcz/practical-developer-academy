@@ -1,0 +1,29 @@
+Navazuje na server z Homebrew z lekce 00.03.
+
+**1. Které moduly jsou zapnuté**
+
+```sh
+"$(brew --prefix)/bin/apachectl" -M
+```
+
+**2. Záloha, nová složka webu a změna nastavení**
+
+```sh
+conf="$(brew --prefix)/etc/httpd/httpd.conf"
+cp "$conf" "$conf.pred-dilnou"
+mkdir -p "$(brew --prefix)/var/dilna"
+sed -i '' 's#/var/www"#/var/dilna"#g' "$conf"
+```
+
+Zkopíruj svůj `index.php` z pracovní složky této lekce do `$(brew --prefix)/var/dilna`.
+
+**3. Kontrola a restart**
+
+```sh
+"$(brew --prefix)/bin/apachectl" configtest
+brew services restart httpd
+```
+
+Otevři <http://127.0.0.1:8008/>.
+
+**Návrat:** zkopíruj zálohu zpět přes `httpd.conf` a server restartuj.

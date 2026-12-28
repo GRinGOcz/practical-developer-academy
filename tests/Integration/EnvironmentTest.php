@@ -112,7 +112,6 @@ final class EnvironmentTest extends TestCase
         $course = dirname(__DIR__, 2) . '/courses/web-development';
 
         self::assertNotEmpty((new LessonReader())->read("$course/./setup/setup-003", 'setup-003')->variants);
-        self::assertNotEmpty((new LessonReader())->variantFile("$course/./server", 'database.json'));
     }
 
     public function testTheMostPreciseReadyVariantWins(): void

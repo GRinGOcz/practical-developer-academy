@@ -79,7 +79,8 @@ final readonly class PageController
         if ($system !== null) {
             $steps['Apache a PHP'] = $this->reader->read("{$this->courseDir}/setup/setup-003", 'setup-003')->variants;
             if ($database) {
-                $steps['MariaDB (databáze)'] = $this->reader->variantFile("{$this->courseDir}/server", 'database.json');
+                $lesson = $this->reader->read("{$this->courseDir}/setup/setup-007", 'setup-007');
+                $steps['MariaDB (databáze)'] = $lesson->variants;
             }
         }
 

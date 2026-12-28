@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "id": "page",
+      "label": "Stránka běží na 8009 i na 8008.",
+      "required": true
+    },
+    {
+      "id": "sapi",
+      "label": "Vím, co ukazuje PHP_SAPI na obou serverech.",
+      "required": true
+    },
+    {
+      "id": "missing",
+      "label": "Neexistující adresa vrátí 404.",
+      "required": true
+    },
+    {
+      "id": "gateway",
+      "label": "Viděl(a) jsem chybu při zastaveném PHP-FPM a službu zase spustil(a).",
+      "required": true
+    }
+  ]
+}

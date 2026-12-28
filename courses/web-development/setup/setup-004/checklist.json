@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "id": "version",
+      "label": "Vím, jakou verzi PHP mám v terminálu.",
+      "required": true
+    },
+    {
+      "id": "ini",
+      "label": "Vím, který php.ini terminál čte.",
+      "required": true
+    },
+    {
+      "id": "extensions",
+      "label": "Ověřil(a) jsem mbstring a pdo_sqlite.",
+      "required": true
+    },
+    {
+      "id": "both",
+      "label": "Spustil(a) jsem info.php v terminálu i přes php -S a vysvětlím rozdíl.",
+      "required": true
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "items": [
+    {
+      "id": "backup",
+      "label": "Mám zálohu konfigurace.",
+      "required": true
+    },
+    {
+      "id": "page",
+      "label": "Stránka z nové složky se zobrazuje na http://127.0.0.1:8008/.",
+      "required": true
+    },
+    {
+      "id": "syntax",
+      "label": "Kontrola syntaxe prošla.",
+      "required": true
+    },
+    {
+      "id": "error",
+      "label": "Schválnou chybu jsem našel(a) podle hlášky a opravil(a).",
+      "required": true
+    }
+  ]
+}

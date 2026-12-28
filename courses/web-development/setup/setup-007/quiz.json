@@ -1,0 +1,74 @@
+{
+  "questions": [
+    {
+      "id": "root",
+      "type": "single",
+      "question": "Proč se aplikace nehlásí jako root?",
+      "options": [
+        {
+          "id": "slow",
+          "text": "root je pomalejší"
+        },
+        {
+          "id": "power",
+          "text": "root smí všechno, chyba v aplikaci by ohrozila celou databázi"
+        },
+        {
+          "id": "php",
+          "text": "PHP to neumí"
+        }
+      ],
+      "correct": [
+        "power"
+      ],
+      "explanation": "Uživatel dostává jen to, co potřebuje."
+    },
+    {
+      "id": "sqlite",
+      "type": "multiple",
+      "question": "Co platí o SQLite? Vyber všechny správné možnosti.",
+      "options": [
+        {
+          "id": "file",
+          "text": "Data jsou v jednom souboru"
+        },
+        {
+          "id": "server",
+          "text": "Potřebuje běžící službu"
+        },
+        {
+          "id": "pdo",
+          "text": "Dá se používat přes PDO"
+        }
+      ],
+      "correct": [
+        "file",
+        "pdo"
+      ],
+      "explanation": "SQLite žádnou službu nemá."
+    },
+    {
+      "id": "secret",
+      "type": "single",
+      "question": "Kam patří heslo k databázi?",
+      "options": [
+        {
+          "id": "web",
+          "text": "Do index.php ve složce webu"
+        },
+        {
+          "id": "git",
+          "text": "Do repozitáře"
+        },
+        {
+          "id": "outside",
+          "text": "Mimo složku webu a mimo Git"
+        }
+      ],
+      "correct": [
+        "outside"
+      ],
+      "explanation": "Co je ve složce webu, může server omylem vydat."
+    }
+  ]
+}
