@@ -61,7 +61,7 @@ Když soubor obsahuje jen PHP, koncová značka `?>` se vynechává.
 ## Proměnná
 
 **Proměnná** je pojmenovaná krabička s hodnotou. Název začíná znakem `$` a píše se anglicky,
-víceslovný názvem `$takhleDohromady`. Znak `=` neznamená „rovná se“, ale **„ulož do“**.
+víceslovný název `$takhleDohromady`. Znak `=` neznamená „rovná se“, ale **„ulož do“**.
 
 ```php
 <?php
