@@ -1,5 +1,10 @@
 Na macOS použijeme **Homebrew**, správce balíčků, který není součástí systému. Pokud příkaz
-`command -v brew` z minulé lekce nic nevypsal, nainstaluj ho nejdřív podle <https://brew.sh>.
+`command -v brew` z minulé lekce nic nevypsal, nainstaluj ho nejdřív: ze stránky posledního vydání
+<https://github.com/Homebrew/brew/releases/latest> stáhni soubor s koncovkou `.pkg` a spusť ho poklepáním.
+Web <https://brew.sh> nabízí i příkaz, který stáhne skript a rovnou ho spustí. Lekce 00.02 před takovými
+příkazy varuje, proto používáme instalační balíček. Po instalaci otevři nové okno terminálu; když příkaz
+`brew` pořád chybí, proveď řádky, které vypsal instalátor nebo které jsou v části *Next steps* na
+<https://docs.brew.sh/Installation>.
 Příkazy zadávej bez `sudo`.
 
 **0. Máš už na počítači webový server?**
