@@ -64,6 +64,9 @@ Ve složce akademie. Na Windows pište `.\pda` místo `./pda`.
 | `./pda uninstall` | odstraní aplikaci, **data zůstanou** |
 | `./pda uninstall --delete-data` | smaže i data, po potvrzení |
 
+Na počítači může být jedna instalace akademie. Z jiné složky se nespustí, nezastaví ani nesmaže; novou verzi
+rozbalte přes stávající, nebo nejdřív starou odinstalujte a zkopírujte soubor `.env` a složku `workspace`.
+
 Zavření prohlížeče aplikaci nezastaví. Po restartu počítače se aplikace spustí znovu s Dockerem, **runner
 ne**: spusťte `./pda start` nebo použijte zástupce akademie.
 

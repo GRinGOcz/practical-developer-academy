@@ -9,6 +9,7 @@ use Pda\Installer\DesktopShortcut;
 use Pda\Installer\Settings;
 use Pda\Installer\System;
 use Pda\Tests\TemporaryDirectory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -98,6 +99,65 @@ final class InstallerTest extends TestCase
             proc_terminate($server);
             proc_close($server);
         }
+    }
+
+    /** @return iterable<string, array{string, bool, bool, string, bool}> */
+    public static function installations(): iterable
+    {
+        // folder of the containers, volume exists, this folder has a token, answer, allowed
+        yield 'nothing yet' => ['', false, false, '', true];
+        yield 'this folder' => ['self', true, false, '', true];
+        yield 'another folder' => ['other', true, false, 'PREVZIT', false];
+        yield 'another folder, copied .env' => ['other', true, true, '', false];
+        yield 'data of an unknown folder' => ['', true, false, '', false];
+        yield 'data taken over knowingly' => ['', true, false, 'PREVZIT', true];
+        yield 'data of this folder' => ['', true, true, '', true];
+    }
+
+    #[DataProvider('installations')]
+    public function testASecondCopyDoesNotTakeOverUnnoticed(
+        string $containers,
+        bool $volume,
+        bool $token,
+        string $answer,
+        bool $allowed,
+    ): void {
+        mkdir($this->tmp . '/here');
+        mkdir($this->tmp . '/other');
+        if ($token) {
+            $this->writeFile('here/.env', "PDA_RUNNER_TOKEN=abc\n");
+        }
+        $folder = match ($containers) {
+            'self' => $this->tmp . '/here',
+            'other' => $this->tmp . '/other',
+            default => '',
+        };
+        $system = new class ($this->tmp . '/here', $folder, $volume, $answer) extends System {
+            public function __construct(
+                string $root,
+                private readonly string $folder,
+                private readonly bool $volume,
+                private readonly string $answer,
+            ) {
+                parent::__construct($root);
+            }
+
+            public function capture(array $command): array
+            {
+                return $command[1] === 'ps' ? [0, $this->folder] : [$this->volume ? 0 : 1, ''];
+            }
+
+            public function ask(): string
+            {
+                return $this->answer;
+            }
+        };
+        if (!$allowed) {
+            $this->expectException(RuntimeException::class);
+        }
+        $this->expectOutputRegex('/.*/s');
+
+        (new Commands($system))->requireOwnInstallation();
     }
 
     public function testDetectsBusyPort(): void

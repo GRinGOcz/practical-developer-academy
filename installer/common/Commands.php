@@ -20,6 +20,7 @@ final readonly class Commands
     public function install(): void
     {
         $this->requirePrerequisites();
+        $this->requireOwnInstallation();
         $this->prepareHost();
         $port = $this->choosePort();
 
@@ -36,6 +37,7 @@ final readonly class Commands
     public function update(): void
     {
         $this->requirePrerequisites();
+        $this->requireOwnInstallation();
         $this->prepareHost();
         $port = $this->choosePort();
         $this->compose(['build'], 'Sestavení selhalo, dosavadní verze zůstala beze změny.');
@@ -49,6 +51,7 @@ final readonly class Commands
     public function start(): void
     {
         $this->requirePrerequisites();
+        $this->requireOwnInstallation();
         $this->prepareHost();
         $port = $this->choosePort();
         $this->up($port);
@@ -68,6 +71,7 @@ final readonly class Commands
 
     public function stop(): void
     {
+        $this->requireOwnInstallation(mayTakeOver: false);
         $this->runner('stop');
         $this->compose(['stop'], 'Aplikaci se nepodařilo zastavit.');
         $this->say('Zastaveno. Pokrok zůstal uložen.');
@@ -81,9 +85,10 @@ final readonly class Commands
 
     public function uninstall(bool $deleteData): void
     {
+        $this->requireOwnInstallation(mayTakeOver: false);
         if ($deleteData) {
             $this->say('Tím trvale smažete databázi s pokrokem i její zálohy. Pro potvrzení napište SMAZAT:');
-            if (trim((string) fgets(STDIN)) !== 'SMAZAT') {
+            if ($this->system->ask() !== 'SMAZAT') {
                 throw new RuntimeException('Nepotvrzeno, nic nebylo smazáno.');
             }
         }
@@ -100,6 +105,57 @@ final readonly class Commands
             unlink($shortcut);
         }
         $this->say($deleteData ? 'Odinstalováno včetně dat.' : 'Odinstalováno. Data zůstala v Docker volume.');
+    }
+
+    /**
+     * There is one academy per computer: the containers and the data volume have fixed names.
+     * A second copy of this folder must not take over, stop or delete the first one unnoticed.
+     */
+    public function requireOwnInstallation(bool $mayTakeOver = true): void
+    {
+        $normalize = static function (string $path): string {
+            $path = realpath($path) ?: $path;
+
+            return PHP_OS_FAMILY === 'Windows' ? strtolower(str_replace('/', '\\', $path)) : $path;
+        };
+        [$code, $folders] = $this->system->capture([
+            'docker', 'ps', '--all', '--filter', 'label=com.docker.compose.project=pda',
+            '--format', '{{.Label "com.docker.compose.project.working_dir"}}',
+        ]);
+        $moved = null;
+        $own = false;
+        foreach ($code === 0 ? array_unique(array_filter(explode("\n", $folders))) : [] as $folder) {
+            $folder = trim($folder);
+            if ($normalize($folder) === $normalize($this->system->rootDir)) {
+                $own = true;
+            } elseif (is_dir($folder)) {
+                throw new RuntimeException(
+                    "Akademie už je nainstalovaná v jiné složce: $folder\n"
+                    . 'Pracujte s ní tam. Chcete-li ji nahradit touto složkou, spusťte tam nejdřív ./pda uninstall '
+                    . '(data zůstanou) a sem zkopírujte její soubor .env a složku workspace.',
+                );
+            } else {
+                $moved = $folder;
+            }
+        }
+        // A folder that has been set up before has its token; so has one copied from it.
+        if ($own || $this->settings->has('PDA_RUNNER_TOKEN')) {
+            return;
+        }
+        [$volume] = $this->system->capture(['docker', 'volume', 'inspect', 'pda_data']);
+        if ($volume !== 0 && $moved === null) {
+            return;
+        }
+        $found = 'Na počítači jsou data akademie, která nevznikla v této složce'
+            . ($moved === null ? '.' : " (dřívější složka $moved už neexistuje).");
+        if (!$mayTakeOver) {
+            throw new RuntimeException("$found Z této složky je nezastavím ani nesmažu.");
+        }
+        $this->say("$found Pokrok v nich zůstane, ale vlastní kód je ve složce workspace té původní "
+            . 'instalace. Zkopírujte ji sem spolu se souborem .env. Pokračovat i tak? Napište PREVZIT:');
+        if ($this->system->ask() !== 'PREVZIT') {
+            throw new RuntimeException('Nepotvrzeno, nic jsem nezměnil.');
+        }
     }
 
     private function requirePrerequisites(): void

@@ -49,6 +49,12 @@ class System
         return $process === false ? 127 : proc_close($process);
     }
 
+    /** One line typed by the user; empty when nobody can answer. */
+    public function ask(): string
+    {
+        return trim((string) fgets(STDIN));
+    }
+
     public function isPortFree(int $port): bool
     {
         $client = @fsockopen('127.0.0.1', $port, $errorCode, $errorMessage, 0.5);
