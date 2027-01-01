@@ -18,7 +18,7 @@
 
 ## Dál
 
-Lekce 002 ukáže čísla a další datové typy. Oficiální dokumentace:
-[proměnné](https://www.php.net/manual/cs/language.variables.basics.php),
-[htmlspecialchars](https://www.php.net/manual/cs/function.htmlspecialchars.php),
-[vestavěný server](https://www.php.net/manual/cs/features.commandline.webserver.php).
+Lekce 002 ukáže čísla a další datové typy. Oficiální dokumentace (anglicky):
+[proměnné](https://www.php.net/manual/en/language.variables.basics.php),
+[htmlspecialchars](https://www.php.net/manual/en/function.htmlspecialchars.php),
+[vestavěný server](https://www.php.net/manual/en/features.commandline.webserver.php).
