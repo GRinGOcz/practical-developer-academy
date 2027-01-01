@@ -10,6 +10,9 @@ ss -tln | grep -E ':(80|8009) '
 Pokud něco z toho vypíše program nebo obsazený port a Nginx jsi nenainstaloval(a) kvůli této lekci, **tady skonči**:
 tvoje weby na něm by postup mohl vyřadit. Lekci přeskoč.
 
+Na Debianu a Ubuntu se Nginx hned po instalaci spustí, po startu počítače se spouští sám a jeho výchozí web
+čeká na portu 80 **pro všechny v síti**. Po instalaci proto hned udělej kroky 2 a 3.
+
 **1. Instalace**
 
 ```sh
@@ -51,3 +54,6 @@ sudo systemctl restart nginx
 Otevři <http://127.0.0.1:8009/>.
 
 **Zastavení:** `sudo systemctl stop nginx`. **Návrat:** `sudo rm /etc/nginx/conf.d/dilna.conf`, výchozí web vrátí `sudo ln -sf /etc/nginx/sites-available/default /etc/nginx/sites-enabled/default`.
+
+Obnovený výchozí web bude po restartu Nginx zase vidět ze sítě. Když Nginx dál nepoužíváš, vypni ho:
+`sudo systemctl disable --now nginx`.
