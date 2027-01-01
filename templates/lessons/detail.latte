@@ -6,7 +6,7 @@
 <p>
     {include '../components/progress.latte', state: $progress['state']}
     {if $unsupported}<span class="status">Bez postupu pro váš systém</span>{/if}
-    {if $outdated}<span class="status">Obsah se změnil, ověřte znovu</span>{/if}
+    {if $outdated}<span class="status">Lekce nebo její testy se změnily, ověřte znovu</span>{/if}
 </p>
 
 <p n:if="$notice" class="notice" role="status">{$notice}</p>
@@ -167,6 +167,7 @@
     <ul>
         <li n:foreach="$requirements as $requirement">{$requirement['met'] ? '✓ Splněno:' : '✗ Chybí:'} {$requirement['label']}</li>
     </ul>
+    <p n:if="$content->completion['tests']">Úspěšný běh potvrzuje soubory v okamžiku kontroly. Pozdější úpravy ani nová kopie ho neruší.</p>
     <form method="post" action="{$action}/complete">
         <input type="hidden" name="token" value="{$token}">
         <p><button class="primary">Dokončit lekci</button></p>

@@ -91,7 +91,8 @@ final readonly class StudyService
         }
         if ($content->completion['tests']) {
             $requirements[] = [
-                'label' => 'Automatická kontrola prošla',
+                // Any passed run of the current tests counts, not only the latest one.
+                'label' => 'Automatická kontrola aspoň jednou prošla (platí i dřívější úspěšný běh)',
                 'met' => $content->testSuiteVersion !== null
                     && $this->runs->hasPassed($courseId, $lessonId, $version, $content->testSuiteVersion),
             ];
@@ -107,7 +108,12 @@ final readonly class StudyService
                 return false;
             }
         }
-        $this->repository->complete($courseId, $lessonId, $content->contentVersion);
+        $this->repository->complete(
+            $courseId,
+            $lessonId,
+            $content->contentVersion,
+            $content->completion['tests'] ? $content->testSuiteVersion : null,
+        );
 
         return true;
     }

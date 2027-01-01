@@ -109,8 +109,11 @@ final readonly class LessonController
             'action' => "/courses/$courseId/lessons/$lessonId",
             'progress' => $progress,
             'unsupported' => $this->environments->lacks($content->variants, $this->repository->environment()),
+            // A completion without a recorded suite version was made against the first suite.
             'outdated' => $progress['completed_content_version'] !== null
-                && $progress['completed_content_version'] < $content->contentVersion,
+                && ($progress['completed_content_version'] < $content->contentVersion
+                    || ($content->completion['tests']
+                        && ($progress['completed_test_suite_version'] ?? 1) < $content->testSuiteVersion)),
         ] + $this->tabData($tab, $courseId, $lessonId, $content)
           + ($tab === 'theory' ? $this->variantData($content, ($request->query['all'] ?? null) === '1') : []));
     }

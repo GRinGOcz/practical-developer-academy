@@ -10,7 +10,8 @@ use PDOStatement;
 /**
  * Stored study activity of the single local profile.
  *
- * @phpstan-type Progress array{state: string, reading_version: ?int, completed_content_version: ?int}
+ * @phpstan-type Progress array{state: string, reading_version: ?int, completed_content_version: ?int,
+ *     completed_test_suite_version: ?int}
  */
 final readonly class StudyRepository
 {
@@ -25,12 +26,15 @@ final readonly class StudyRepository
     {
         /** @var list<Progress> $rows */
         $rows = $this->run(
-            'SELECT state, reading_version, completed_content_version FROM lesson_progress
-             WHERE profile_id = ? AND course_id = ? AND lesson_id = ?',
+            'SELECT state, reading_version, completed_content_version, completed_test_suite_version
+             FROM lesson_progress WHERE profile_id = ? AND course_id = ? AND lesson_id = ?',
             [self::PROFILE, $courseId, $lessonId],
         )->fetchAll();
 
-        return $rows[0] ?? ['state' => 'not_started', 'reading_version' => null, 'completed_content_version' => null];
+        return $rows[0] ?? [
+            'state' => 'not_started', 'reading_version' => null, 'completed_content_version' => null,
+            'completed_test_suite_version' => null,
+        ];
     }
 
     /** Records activity: an untouched or skipped lesson becomes "in progress". */
@@ -68,12 +72,12 @@ final readonly class StudyRepository
         );
     }
 
-    public function complete(string $courseId, string $lessonId, int $version): void
+    public function complete(string $courseId, string $lessonId, int $version, ?int $suiteVersion): void
     {
         $this->touch($courseId, $lessonId);
         $this->update(
-            "state = 'completed', completed_at = ?, completed_content_version = ?",
-            [gmdate('c'), $version],
+            "state = 'completed', completed_at = ?, completed_content_version = ?, completed_test_suite_version = ?",
+            [gmdate('c'), $version, $suiteVersion],
             $courseId,
             $lessonId,
         );
@@ -214,7 +218,7 @@ final readonly class StudyRepository
         return $ids;
     }
 
-    /** @param list<int|string> $values */
+    /** @param list<int|string|null> $values */
     private function update(string $assignments, array $values, string $courseId, string $lessonId): void
     {
         $this->run(
@@ -223,7 +227,7 @@ final readonly class StudyRepository
         );
     }
 
-    /** @param list<int|string> $params */
+    /** @param list<int|string|null> $params */
     private function run(string $sql, array $params): PDOStatement
     {
         $statement = $this->pdo->prepare($sql);

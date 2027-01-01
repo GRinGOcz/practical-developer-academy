@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Pda\Tests\Integration;
 
 use Pda\Http\Request;
+use Pda\Progress\StudyRepository;
 use Pda\Testing\TestRunRepository;
 use Pda\Infrastructure\Database;
 use Pda\Tests\LessonApp;
@@ -60,6 +61,16 @@ final class StudyFlowTest extends TestCase
         $run = $runs->claim(time());
         self::assertNotNull($run);
         $runs->finish($run['id'], 'passed', '', [], time());
+    }
+
+    public function testChangedTestsMarkACompletedLessonAsOutdated(): void
+    {
+        $study = new StudyRepository(Database::open($this->config->databasePath));
+        $study->complete('web-development', 'web-001', 2, 1);
+
+        self::assertStringContainsString('se změnily', $this->get('completion'));
+        $study->complete('web-development', 'web-001', 2, 2);
+        self::assertStringNotContainsString('se změnily', $this->get('completion'));
     }
 
     public function testSkippingIsNotCompletionAndStudyingResumes(): void
