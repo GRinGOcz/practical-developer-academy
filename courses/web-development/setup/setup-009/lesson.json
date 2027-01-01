@@ -99,6 +99,6 @@
   "runner": {
     "profile": "php-basic",
     "cases": "tests/cases.json",
-    "testSuiteVersion": 1
+    "testSuiteVersion": 2
   }
 }

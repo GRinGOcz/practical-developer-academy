@@ -8,6 +8,7 @@ use Pda\Learning\LessonReader;
 use Pda\Runner\PhpBasicProfile;
 use Pda\Tests\Support\LocalSandbox;
 use Pda\Tests\TemporaryDirectory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /** Lesson 00.09: the broken page must fail its checks and a repaired one must pass them. */
@@ -41,6 +42,30 @@ final class DebuggingLessonTest extends TestCase
             "'chlebb'" => "'chleb'",
             '$customr)' => '$customer)',
         ]);
-        self::assertSame('pass pass pass pass', $this->check($repaired));
+        self::assertSame('pass pass pass pass pass', $this->check($repaired));
+    }
+
+    /** @return iterable<string, array{string, string}> shortcuts the assignment forbids */
+    public static function shortcuts(): iterable
+    {
+        yield 'price typed in' => ['<?= $total ?>', '450'];
+        yield 'no PHP at all' => ['(?s).*', '<p id="customer">Kavárna Na rohu</p><p id="order-total">450</p>'];
+        yield 'another number around it' => ['<?= $total ?>', '1<?= $total ?>'];
+        yield 'own price list' => ['cenik.php', 'cenyk.php'];
+    }
+
+    #[DataProvider('shortcuts')]
+    public function testShortcutsDoNotPass(string $search, string $replacement): void
+    {
+        $repaired = strtr((string) file_get_contents(self::LESSON . '/starter/index.php'), [
+            'cenyk.php' => 'cenik.php',
+            "Na rohu'" => "Na rohu';",
+            "'chlebb'" => "'chleb'",
+            '$customr)' => '$customer)',
+        ]);
+        $page = $search === '(?s).*' ? $replacement : str_replace($search, $replacement, $repaired);
+        $this->writeFile('source/cenyk.php', "<?php\n\nreturn ['rohlik' => 5, 'chleb' => 60];\n");
+
+        self::assertStringContainsString('fail', $this->check($page));
     }
 }

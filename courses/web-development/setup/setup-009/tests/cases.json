@@ -16,21 +16,32 @@
     },
     {
       "id": "customer",
-      "label": "Je vidět jméno odběratele",
+      "label": "Jméno odběratele se vypisuje z proměnné $customer",
       "required": true,
-      "check": "element-contains",
+      "check": "variable-controls",
+      "variable": "customer",
       "element": "customer",
-      "text": "Kavárna Na rohu",
-      "feedback": "Do prvku s id=\"customer\" patří obsah proměnné se jménem."
+      "feedback": "Do prvku s id=\"customer\" patří obsah proměnné se jménem, vypsaný přes htmlspecialchars()."
     },
     {
       "id": "total",
       "label": "Cena odpovídá ceníku",
       "required": true,
-      "check": "element-contains",
+      "check": "page-with",
+      "set": { "rolls": 30, "loaves": 5 },
       "element": "order-total",
-      "text": "450",
+      "equals": "450",
       "feedback": "Spočítej cenu z obou položek ceníku."
+    },
+    {
+      "id": "prices",
+      "label": "Po změně ceníku se změní i cena",
+      "required": true,
+      "check": "page-with",
+      "files": { "cenik.php": "<?php\n\nreturn ['rohlik' => 7, 'chleb' => 83];\n" },
+      "element": "order-total",
+      "equals": "625",
+      "feedback": "Ceny ber z cenik.php, žádnou nepiš do stránky ručně."
     }
   ]
 }
