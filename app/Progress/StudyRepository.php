@@ -111,6 +111,32 @@ final readonly class StudyRepository
         return $rows[0] ?? null;
     }
 
+    /**
+     * With nothing unfinished: the first ready lesson after the last completed one that has been
+     * neither completed nor skipped.
+     *
+     * @return array{course_id: string, lesson_id: string}|null
+     */
+    public function nextUp(): ?array
+    {
+        /** @var list<array{course_id: string, lesson_id: string}> $rows */
+        $rows = $this->run(
+            "SELECT l.course_id, l.id AS lesson_id FROM lessons l
+             JOIN (SELECT done.course_id, done.display_order FROM lesson_progress p
+                   JOIN lessons done ON done.course_id = p.course_id AND done.id = p.lesson_id
+                   WHERE p.profile_id = ? AND p.state = 'completed'
+                   ORDER BY p.completed_at DESC, done.display_order DESC LIMIT 1) last
+               ON last.course_id = l.course_id AND l.display_order > last.display_order
+             LEFT JOIN lesson_progress p
+               ON p.profile_id = ? AND p.course_id = l.course_id AND p.lesson_id = l.id
+             WHERE l.status = 'ready' AND COALESCE(p.state, 'not_started') NOT IN ('completed', 'skipped')
+             ORDER BY l.display_order LIMIT 1",
+            [self::PROFILE, self::PROFILE],
+        )->fetchAll();
+
+        return $rows[0] ?? null;
+    }
+
     /** @param array<string, list<string>> $answers */
     public function saveQuizAttempt(
         string $courseId,

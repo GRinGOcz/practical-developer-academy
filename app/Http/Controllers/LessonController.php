@@ -83,6 +83,7 @@ final readonly class LessonController
             'courseId' => $courseId,
             'lesson' => $lesson,
             'prerequisites' => $this->catalog->prerequisites($courseId, $lessonId),
+            'neighbours' => $this->catalog->neighbours($courseId, $lessonId),
         ];
         if ($lesson['status'] !== 'ready') {
             return $this->view->render('lessons/planned.latte', $params);

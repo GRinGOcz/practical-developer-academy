@@ -188,4 +188,13 @@
         </li>
     </ul>
 {/if}
+
+<nav class="lesson-nav" aria-label="Sousední lekce">
+    {if $neighbours['previous']}
+        <a href="/courses/{$courseId}/lessons/{$neighbours['previous']['id']}">← {$neighbours['previous']['number']} {$neighbours['previous']['title']}</a>
+    {/if}
+    {if $neighbours['next']}
+        <a class="next" href="/courses/{$courseId}/lessons/{$neighbours['next']['id']}">{$neighbours['next']['number']} {$neighbours['next']['title']} →</a>
+    {/if}
+</nav>
 {/block}

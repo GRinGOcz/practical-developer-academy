@@ -43,9 +43,11 @@ final readonly class PageController
     {
         $course = $this->requireCourse(self::MAIN_COURSE);
         $last = $this->study->lastOpened();
+        $next = $last ?? $this->study->nextUp();
 
         return $this->view->render('dashboard.latte', [
-            'continue' => $last === null ? null : $this->catalog->lesson($last['course_id'], $last['lesson_id']),
+            'continue' => $next === null ? null : $this->catalog->lesson($next['course_id'], $next['lesson_id']),
+            'started' => $last !== null,
             'active' => 'dashboard',
             'environmentChosen' => $this->study->environment() !== null,
             'course' => $course,

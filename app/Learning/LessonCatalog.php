@@ -92,6 +92,28 @@ final readonly class LessonCatalog
         return $rows;
     }
 
+    /**
+     * The nearest ready lessons before and after, in the order of the curriculum.
+     *
+     * @return array{previous: ?LessonRow, next: ?LessonRow}
+     */
+    public function neighbours(string $courseId, string $lessonId): array
+    {
+        $find = function (string $comparison, string $direction) use ($courseId, $lessonId): ?array {
+            /** @var list<LessonRow> $rows */
+            $rows = $this->run(
+                self::SELECT . " AND l.status = 'ready' AND l.display_order $comparison
+                     (SELECT display_order FROM lessons WHERE course_id = l.course_id AND id = ?)
+                 ORDER BY l.display_order $direction LIMIT 1",
+                [$courseId, $lessonId],
+            )->fetchAll();
+
+            return $rows[0] ?? null;
+        };
+
+        return ['previous' => $find('<', 'DESC'), 'next' => $find('>', 'ASC')];
+    }
+
     /** @return array{ready: int, planned: int} */
     public function counts(string $courseId): array
     {

@@ -73,6 +73,21 @@ final class StudyFlowTest extends TestCase
         self::assertStringNotContainsString('se změnily', $this->get('completion'));
     }
 
+    public function testTheLessonLeadsToItsNeighboursAndTheDashboardToTheNextOne(): void
+    {
+        $page = $this->get('theory');
+        self::assertStringContainsString('lessons/setup-010">← 00.10', $page);
+        self::assertStringNotContainsString('class="next"', $page);
+
+        $study = new StudyRepository(Database::open($this->config->databasePath));
+        $study->complete('web-development', 'setup-001', 1, null);
+        $study->skip('web-development', 'setup-002');
+        $dashboard = $this->kernel()->handle(new Request('GET', '/', 'localhost'))->body;
+
+        self::assertStringContainsString('Další lekce', $dashboard);
+        self::assertStringContainsString('lessons/setup-003">00.03', $dashboard);
+    }
+
     public function testSkippingIsNotCompletionAndStudyingResumes(): void
     {
         $this->post('skip');
