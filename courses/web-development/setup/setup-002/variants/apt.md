@@ -24,7 +24,7 @@ Vypíše cestu k programu. Když nevypíše nic, v PATH žádné PHP není. To j
 apt-cache policy php-cli
 ```
 
-Řádek `Candidate` ukazuje verzi, která by se nainstalovala. Seznam balíčků nemusí být aktuální, pokud se dlouho neobnovoval.
+Řádek `Candidate` (v češtině `Kandidát`) ukazuje verzi, která by se nainstalovala. Seznam balíčků nemusí být aktuální, pokud se dlouho neobnovoval.
 
 **Které porty někdo používá**
 
