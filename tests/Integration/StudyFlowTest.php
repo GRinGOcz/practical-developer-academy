@@ -7,6 +7,7 @@ namespace Pda\Tests\Integration;
 use Pda\Http\Request;
 use Pda\Progress\StudyRepository;
 use Pda\Testing\TestRunRepository;
+use Pda\Workspace\WorkspaceService;
 use Pda\Infrastructure\Database;
 use Pda\Tests\LessonApp;
 use PHPUnit\Framework\TestCase;
@@ -86,6 +87,27 @@ final class StudyFlowTest extends TestCase
 
         self::assertStringContainsString('Další lekce', $dashboard);
         self::assertStringContainsString('lessons/setup-003">00.03', $dashboard);
+    }
+
+    public function testANewCopyRecordsTheVersionOfItsStarter(): void
+    {
+        $pdo = Database::open($this->config->databasePath);
+        $workspaces = new WorkspaceService($pdo, $this->config->workspaceDir, $this->config->workspaceDir);
+        $version = static function () use ($pdo): mixed {
+            $statement = $pdo->prepare('SELECT starter_version FROM workspaces');
+            $statement->execute();
+
+            return $statement->fetchColumn();
+        };
+        mkdir($this->tmp . '/starter');
+
+        $workspaces->prepare('web-development', 'web-001', $this->tmp . '/starter', 1);
+        // The folder already exists, so its files are still those of the first version.
+        $workspaces->prepare('web-development', 'web-001', $this->tmp . '/starter', 2);
+        self::assertSame(1, $version());
+
+        $workspaces->createCopy('web-development', 'web-001', $this->tmp . '/starter', 2);
+        self::assertSame(2, $version());
     }
 
     public function testSkippingIsNotCompletionAndStudyingResumes(): void

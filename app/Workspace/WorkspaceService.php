@@ -29,10 +29,11 @@ final readonly class WorkspaceService
         $relative = $this->recorded($courseId, $lessonId) ?? "$courseId/$lessonId";
         $courseDir = $this->courseDirectory($courseId);
         $target = $courseDir . '/' . basename($relative);
-        if (!file_exists($target) && !is_link($target)) {
+        $install = !file_exists($target) && !is_link($target);
+        if ($install) {
             $this->install($starterDir, $courseDir, $target);
         }
-        $this->record($courseId, $lessonId, $relative, $starterVersion);
+        $this->record($courseId, $lessonId, $relative, $starterVersion, $install);
 
         return $relative;
     }
@@ -45,7 +46,7 @@ final readonly class WorkspaceService
             $target = "$courseDir/$lessonId-$number";
             if (!file_exists($target) && !is_link($target)) {
                 $this->install($starterDir, $courseDir, $target);
-                $this->record($courseId, $lessonId, "$courseId/$lessonId-$number", $starterVersion);
+                $this->record($courseId, $lessonId, "$courseId/$lessonId-$number", $starterVersion, true);
 
                 return "$courseId/$lessonId-$number";
             }
@@ -116,14 +117,22 @@ final readonly class WorkspaceService
         }
     }
 
-    private function record(string $courseId, string $lessonId, string $relative, int $starterVersion): void
-    {
+    /** @param bool $installed whether the folder has just been filled from the starter of this version */
+    private function record(
+        string $courseId,
+        string $lessonId,
+        string $relative,
+        int $starterVersion,
+        bool $installed,
+    ): void {
+        $keep = $installed ? 'excluded.starter_version' : 'starter_version';
         $now = gmdate('c');
         $this->pdo->prepare(
             'INSERT INTO workspaces (profile_id, course_id, lesson_id, relative_path, starter_version,
                  created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)
              ON CONFLICT (profile_id, course_id, lesson_id) DO UPDATE SET
-                 relative_path = excluded.relative_path, updated_at = excluded.updated_at',
+                 relative_path = excluded.relative_path, updated_at = excluded.updated_at,
+                 starter_version = ' . $keep,
         )->execute([
             ProgressRepository::DEFAULT_PROFILE_ID, $courseId, $lessonId, $relative, $starterVersion, $now, $now,
         ]);
