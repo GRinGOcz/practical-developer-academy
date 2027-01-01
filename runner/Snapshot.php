@@ -42,7 +42,15 @@ final class Snapshot
         /** @var SplFileInfo $file */
         foreach (new RecursiveIteratorIterator($filter, RecursiveIteratorIterator::SELF_FIRST) as $file) {
             $path = $file->getPathname();
-            $relative = str_replace('\\', '/', substr($path, strlen($source) + 1));
+            $relative = substr($path, strlen($source) + 1);
+            // On Linux and macOS a backslash is an ordinary character of a file name; turning
+            // it into a separator would write the copy outside its folder.
+            if (DIRECTORY_SEPARATOR === '\\') {
+                $relative = str_replace('\\', '/', $relative);
+            }
+            if (array_intersect(explode('/', $relative), ['', '.', '..']) !== []) {
+                throw new RuntimeException('Název souboru obsahuje nepovolené znaky.');
+            }
             // A Windows junction is not a "link", but its real path leads elsewhere.
             if ($file->isLink() || realpath($path) !== $path) {
                 throw new RuntimeException("Pracovní složka obsahuje odkaz, který nelze zkontrolovat: $relative");

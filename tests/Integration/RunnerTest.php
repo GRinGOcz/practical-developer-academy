@@ -225,6 +225,22 @@ final class RunnerTest extends TestCase
         self::assertFileExists($this->tmp . '/copy/sub/a.php');
     }
 
+    public function testBackslashInAFileNameIsNotASeparator(): void
+    {
+        if (DIRECTORY_SEPARATOR === '\\') {
+            self::markTestSkipped('Windows does not allow a backslash in a file name.');
+        }
+        $this->writeFile('source/..\\..\\escaped.txt', 'outside');
+        $this->writeFile('source/images\\logo.png', 'logo');
+        mkdir($this->tmp . '/runs');
+
+        (new Snapshot())->copy($this->tmp . '/source', $this->tmp . '/runs/copy');
+
+        self::assertFileExists($this->tmp . '/runs/copy/..\\..\\escaped.txt');
+        self::assertFileExists($this->tmp . '/runs/copy/images\\logo.png');
+        self::assertFileDoesNotExist($this->tmp . '/escaped.txt');
+    }
+
     public function testInternalApiNeedsTheTokenAndRefusesBrowsers(): void
     {
         $claim = fn (?string $token, ?string $origin = null): int => $this->kernel()->handle(new Request(
