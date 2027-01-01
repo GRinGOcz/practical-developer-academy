@@ -59,7 +59,7 @@ Ve složce akademie. Na Windows pište `.\pda` místo `./pda`.
 | `./pda status` | ukáže stav kontejneru a runneru |
 | `./pda update` | sestaví aplikaci z aktuálních souborů |
 | `./pda diagnostics` | zkontroluje prostředí a běžící aplikaci |
-| `./pda serve <lekce>` | cvičný server nad pracovní složkou lekce na <http://127.0.0.1:8000> |
+| `./pda serve <lekce>` | cvičný server nad nejnovější pracovní složkou lekce na <http://127.0.0.1:8000>; kód běží přímo na počítači, jen pro vlastní kód |
 | `./pda export [soubor]` | uloží pokrok a historii kontrol do JSON |
 | `./pda uninstall` | odstraní aplikaci, **data zůstanou** |
 | `./pda uninstall --delete-data` | smaže i data, po potvrzení |

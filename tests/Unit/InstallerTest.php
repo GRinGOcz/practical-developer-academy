@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pda\Tests\Unit;
 
+use Pda\Installer\Commands;
 use Pda\Installer\DesktopShortcut;
 use Pda\Installer\Settings;
 use Pda\Installer\System;
@@ -12,6 +13,7 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 require_once __DIR__ . '/../../installer/common/System.php';
+require_once __DIR__ . '/../../installer/common/Commands.php';
 require_once __DIR__ . '/../../installer/common/Settings.php';
 require_once __DIR__ . '/../../installer/common/DesktopShortcut.php';
 
@@ -50,6 +52,52 @@ final class InstallerTest extends TestCase
 
         $this->expectException(RuntimeException::class);
         (new Settings($this->tmp . '/.env'))->port();
+    }
+
+    public function testPracticeServerShowsTheNewestCopy(): void
+    {
+        self::assertNull(Commands::practiceDirectory($this->tmp, 'web-001'));
+
+        mkdir($this->tmp . '/web-001');
+        self::assertSame($this->tmp . '/web-001', Commands::practiceDirectory($this->tmp, 'web-001'));
+
+        mkdir($this->tmp . '/web-001-2');
+        mkdir($this->tmp . '/web-001-10');
+        self::assertSame($this->tmp . '/web-001-10', Commands::practiceDirectory($this->tmp, 'web-001'));
+        self::assertSame($this->tmp . '/web-001-2', Commands::practiceDirectory($this->tmp, 'web-001-2'));
+        self::assertSame($this->tmp . '/web-001', Commands::practiceDirectory($this->tmp, 'web-001-1'));
+    }
+
+    public function testPracticeServerNeverSendsHiddenFiles(): void
+    {
+        $this->writeFile('site/.env', 'SECRET=1');
+        $this->writeFile('site/.git/config', 'private');
+        $this->writeFile('site/page.txt', 'public');
+        $probe = stream_socket_server('tcp://127.0.0.1:0');
+        self::assertNotFalse($probe);
+        $address = (string) stream_socket_get_name($probe, false);
+        fclose($probe);
+        $log = ['file', $this->tmp . '/server.log', 'a'];
+        $router = dirname(__DIR__, 2) . '/installer/common/serve-router.php';
+        $command = [PHP_BINARY, '-S', $address, '-t', $this->tmp . '/site', $router];
+        $server = proc_open($command, [1 => $log, 2 => $log], $pipes);
+        self::assertNotFalse($server);
+        try {
+            $context = stream_context_create(['http' => ['ignore_errors' => true, 'timeout' => 3]]);
+            $get = static fn (string $path): string
+                => (string) @file_get_contents("http://$address$path", false, $context);
+            for ($i = 0; $i < 100 && $get('/page.txt') !== 'public'; $i++) {
+                usleep(50_000);
+            }
+
+            self::assertSame('public', $get('/page.txt'));
+            foreach (['/.env', '/%2Eenv', '/.git/config'] as $path) {
+                self::assertStringContainsString('404', $get($path), $path);
+            }
+        } finally {
+            proc_terminate($server);
+            proc_close($server);
+        }
     }
 
     public function testDetectsBusyPort(): void

@@ -7,7 +7,9 @@ declare(strict_types=1);
 
 $root = (string) $_SERVER['DOCUMENT_ROOT'];
 $path = $root . rawurldecode((string) parse_url((string) $_SERVER['REQUEST_URI'], PHP_URL_PATH));
-if (is_file($path) || (is_dir($path) && (is_file("$path/index.php") || is_file("$path/index.html")))) {
+// Hidden files such as .env hold secrets and are never sent.
+$hidden = preg_match('#(^|[/\\\\])\.#', substr($path, strlen($root))) === 1;
+if (!$hidden && (is_file($path) || (is_dir($path) && (is_file("$path/index.php") || is_file("$path/index.html"))))) {
     return false;
 }
 http_response_code(404);

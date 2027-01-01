@@ -122,13 +122,36 @@ final readonly class Commands
         }
         $workspace = (new Settings($this->system->rootDir . '/.env'))->value('PDA_WORKSPACE_DIR')
             ?? $this->system->rootDir . '/workspace';
-        $directory = "$workspace/web-development/$lessonId";
-        if (!is_dir($directory)) {
-            throw new RuntimeException("Složka neexistuje: $directory\nVytvořte ji v lekci v záložce Zadání.");
+        $directory = self::practiceDirectory("$workspace/web-development", $lessonId);
+        if ($directory === null) {
+            throw new RuntimeException(
+                "Složka neexistuje: $workspace/web-development/$lessonId\nVytvořte ji v lekci v záložce Zadání.",
+            );
         }
+        $this->say("Zobrazuji složku $directory");
+        $this->say('PHP z ní běží přímo na vašem počítači s vašimi právy, ne v izolovaném kontejneru: '
+            . 'zobrazujte jen vlastní kód.');
         $this->say('Server běží na http://127.0.0.1:8000 a ukazuje jen tento počítač. Ukončíte ho Ctrl+C.');
         $router = __DIR__ . '/serve-router.php';
         $this->system->passThrough([PHP_BINARY, '-S', '127.0.0.1:8000', '-t', $directory, $router]);
+    }
+
+    /**
+     * The folder the student works in: the newest copy of the lesson, the same one the application
+     * shows. A copy can be named exactly, and "-1" means the first folder.
+     */
+    public static function practiceDirectory(string $courseDir, string $name): ?string
+    {
+        for ($number = 99; $number >= 2; $number--) {
+            if (is_dir("$courseDir/$name-$number")) {
+                return "$courseDir/$name-$number";
+            }
+        }
+        if (!is_dir("$courseDir/$name") && str_ends_with($name, '-1')) {
+            $name = substr($name, 0, -2);
+        }
+
+        return is_dir("$courseDir/$name") ? "$courseDir/$name" : null;
     }
 
     public function export(?string $file): void
