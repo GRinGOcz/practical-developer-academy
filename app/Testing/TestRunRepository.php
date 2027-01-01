@@ -120,7 +120,12 @@ final readonly class TestRunRepository
         );
     }
 
-    /** @param list<Result> $results */
+    /**
+     * A cancel requested while the report was being judged still wins: the condition is part of
+     * the update, so no request can slip between reading the run and storing its result.
+     *
+     * @param list<Result> $results
+     */
     public function finish(string $runId, string $status, string $summary, array $results, int $now): void
     {
         $required = array_filter($results, static fn (array $r): bool => $r['required']);
@@ -129,8 +134,9 @@ final readonly class TestRunRepository
         $this->pdo->beginTransaction();
         $updated = $this->run(
             "UPDATE test_runs SET status = ?, summary = ?, finished_at = ?, required_total = ?,
-                 required_passed = ?, lease_token = NULL WHERE id = ? AND status = 'running'",
-            [$status, $summary, $now, count($required), count($passed), $runId],
+                 required_passed = ?, lease_token = NULL
+             WHERE id = ? AND status = 'running' AND (cancel_requested = 0 OR ? = 'cancelled')",
+            [$status, $summary, $now, count($required), count($passed), $runId, $status],
         );
         // A run finishes once: a repeated report changes nothing.
         if ($updated->rowCount() === 1) {
@@ -143,6 +149,12 @@ final readonly class TestRunRepository
                         $result['feedback']],
                 );
             }
+        } else {
+            $this->run(
+                "UPDATE test_runs SET status = 'cancelled', summary = 'Zrušeno.', finished_at = ?,
+                     lease_token = NULL WHERE id = ? AND status = 'running' AND cancel_requested = 1",
+                [$now, $runId],
+            );
         }
         $this->pdo->commit();
     }

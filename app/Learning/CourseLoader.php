@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Pda\Learning;
 
+use FilesystemIterator;
 use JsonException;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use SplFileInfo;
 use Pda\Infrastructure\SafePath;
 
 /**
@@ -154,12 +158,34 @@ final class CourseLoader
         // Any change of lesson content must be visible in the course hash.
         $this->sources[$id] = serialize([$content->texts, $content->hints,
             $content->questions, $content->checklist, $content->completion, $content->contentVersion,
-            $content->testCases, $content->testSuiteVersion, $content->variants]);
+            $content->testCases, $content->testSuiteVersion, $content->variants,
+            $content->entrypoint, $content->runnerProfile, $this->fileDigests($content->starterDir)]);
 
         /** @var string $path validated by SafePath */
         $path = $item['path'];
 
         return [$content->contentVersion, $content->testSuiteVersion, $path];
+    }
+
+    /** @return array<string, string> relative path => digest, independent of line endings */
+    private function fileDigests(?string $directory): array
+    {
+        if ($directory === null) {
+            return [];
+        }
+        $digests = [];
+        $files = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS),
+        );
+        /** @var SplFileInfo $file */
+        foreach ($files as $file) {
+            $name = str_replace('\\', '/', substr($file->getPathname(), strlen($directory) + 1));
+            $contents = (string) file_get_contents($file->getPathname());
+            $digests[$name] = hash('sha256', str_replace("\r\n", "\n", $contents));
+        }
+        ksort($digests);
+
+        return $digests;
     }
 
     /** @param list<Lesson> $lessons */

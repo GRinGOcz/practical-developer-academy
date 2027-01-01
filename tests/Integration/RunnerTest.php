@@ -184,6 +184,30 @@ final class RunnerTest extends TestCase
         self::assertSame('cancelled', $this->runState($run));
     }
 
+    public function testCancelThatRacesAResultWins(): void
+    {
+        $run = $this->request();
+        self::assertNotNull($this->runs()->claim(time()));
+        $this->runs()->cancel($run, time());
+        $this->runs()->finish($run, 'passed', 'Vše prošlo.', [], time());
+
+        self::assertSame('cancelled', $this->runState($run));
+    }
+
+    public function testReportJudgedByOtherChecksIsRefused(): void
+    {
+        $run = $this->request();
+        $job = $this->runs()->claim(time());
+        self::assertNotNull($job);
+        $report = [
+            'runId' => $run, 'leaseToken' => $job['lease_token'], 'outcome' => 'checked',
+            'suiteDigest' => str_repeat('0', 64), 'cases' => [],
+        ];
+
+        self::assertSame(422, (new KernelApi($this->kernel(), self::TOKEN))->post('result', $report)[0] ?? 0);
+        self::assertSame('error', $this->runState($run));
+    }
+
     public function testWaitingCheckIsCancelledAtOnceAndNotHandedOut(): void
     {
         $run = $this->request();

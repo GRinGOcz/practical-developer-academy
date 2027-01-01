@@ -8,6 +8,7 @@ use Closure;
 use Pda\Infrastructure\SafePath;
 use Pda\Learning\CourseLoader;
 use Pda\Learning\LessonReader;
+use Pda\Testing\Suite;
 use RuntimeException;
 use Throwable;
 
@@ -55,7 +56,7 @@ final readonly class Runner
     /**
      * @param array<mixed> $job
      * @param array{runId: string, leaseToken: string} $identity
-     * @return array{outcome: string, message: string, cases: list<array<string, mixed>>}
+     * @return array{outcome: string, message: string, cases: list<array<string, mixed>>, suiteDigest?: string}
      */
     private function process(array $job, array $identity): array
     {
@@ -106,7 +107,7 @@ final readonly class Runner
         try {
             $hash = (new Snapshot())->copy($source, "$runDir/source");
 
-            return (new PhpBasicProfile($this->sandbox))->check(
+            return ['suiteDigest' => Suite::digest($content->testCases)] + (new PhpBasicProfile($this->sandbox))->check(
                 "$runDir/source",
                 $content->entrypoint,
                 $content->testCases,

@@ -107,9 +107,10 @@ final readonly class RunnerApi
         } elseif ($outcome === 'error') {
             $this->runs->finish($run['id'], 'error', $message, [], $now);
         } elseif ($outcome === 'checked' || $outcome === 'timeout') {
-            $results = $this->validResults($run, $body['cases'] ?? null);
+            $results = $this->validResults($run, $body['suiteDigest'] ?? null, $body['cases'] ?? null);
             if ($results === null) {
-                $this->runs->finish($run['id'], 'error', 'Runner poslal neplatnou zprávu o kontrole.', [], $now);
+                $this->runs->finish($run['id'], 'error', 'Runner poslal neplatnou zprávu o kontrole. '
+                    . 'Spusťte: ./pda update (Windows: .\pda update)', [], $now);
 
                 return $this->json(422, ['error' => 'invalid-report']);
             }
@@ -145,11 +146,11 @@ final readonly class RunnerApi
      * Exactly the cases of the suite, each once. Labels and "required" come from the application's
      * copy of the suite, never from the report.
      *
-     * @param array{course_id: string, lesson_id: string, suite_version: int} $run
+     * @param array{course_id: string, lesson_id: string, content_version: int, suite_version: int} $run
      * @return list<array{case_id: string, label: string, required: bool, status: string, duration_ms: int,
      *     expected: string, actual: string, feedback: string}>|null
      */
-    private function validResults(array $run, mixed $reported): ?array
+    private function validResults(array $run, mixed $digest, mixed $reported): ?array
     {
         $lesson = $this->catalog->lesson($run['course_id'], $run['lesson_id']);
         $root = realpath($this->coursesDir . '/' . $run['course_id']);
@@ -158,7 +159,12 @@ final readonly class RunnerApi
             return null;
         }
         $content = $this->reader->read($directory, $run['lesson_id']);
-        if ($content->testSuiteVersion !== $run['suite_version'] || count($reported) !== count($content->testCases)) {
+        if (
+            $content->contentVersion !== $run['content_version']
+            || $content->testSuiteVersion !== $run['suite_version']
+            || $digest !== Suite::digest($content->testCases)
+            || count($reported) !== count($content->testCases)
+        ) {
             return null;
         }
 

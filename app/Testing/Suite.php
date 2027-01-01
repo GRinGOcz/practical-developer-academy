@@ -34,6 +34,17 @@ final class Suite
     private const FILE = '#^[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*$#D';
 
     /**
+     * Identifies the checks themselves, so that the application can tell that the runner judged
+     * by the same ones even when nobody raised the suite version.
+     *
+     * @param list<TestCaseSpec> $cases
+     */
+    public static function digest(array $cases): string
+    {
+        return hash('sha256', json_encode($cases, JSON_THROW_ON_ERROR | JSON_PRESERVE_ZERO_FRACTION));
+    }
+
+    /**
      * @return list<TestCaseSpec>
      * @throws InvalidSuite
      */
