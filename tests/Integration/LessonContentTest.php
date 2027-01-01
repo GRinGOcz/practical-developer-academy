@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Pda\Tests\Integration;
 
+use Pda\Learning\CourseLoader;
 use Pda\Learning\MarkdownRenderer;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -16,13 +17,41 @@ final class LessonContentTest extends TestCase
     /** @return iterable<string, array{string, string}> */
     public static function examples(): iterable
     {
-        foreach (glob(self::COURSES . '/*/*/*/*/*.md') ?: [] as $file) {
+        foreach (self::lessonTexts() as $name => $file) {
             $markdown = str_replace("\r\n", "\n", (string) file_get_contents($file));
             preg_match_all('/^```php\n(.*?)^```\n\n```output\n(.*?)^```$/ms', $markdown, $matches, PREG_SET_ORDER);
             foreach ($matches as $index => $match) {
-                yield basename(dirname($file)) . '/' . basename($file) . " #$index" => [$match[1], $match[2]];
+                yield "$name #$index" => [$match[1], $match[2]];
             }
         }
+    }
+
+    /**
+     * Every Markdown file of every ready lesson, however deep its directory is.
+     *
+     * @return iterable<string, string> "lesson/file" => path
+     */
+    private static function lessonTexts(): iterable
+    {
+        foreach (glob(self::COURSES . '/*', GLOB_ONLYDIR) ?: [] as $root) {
+            foreach ((new CourseLoader())->load($root)->lessons as $lesson) {
+                if ($lesson['contentPath'] === null) {
+                    continue;
+                }
+                $directory = "$root/{$lesson['contentPath']}";
+                foreach ([...glob("$directory/*.md") ?: [], ...glob("$directory/*/*.md") ?: []] as $file) {
+                    yield "{$lesson['id']}/" . substr($file, strlen($directory) + 1) => $file;
+                }
+            }
+        }
+    }
+
+    public function testTextsOfEveryReadyLessonAreSearched(): void
+    {
+        $names = array_keys(iterator_to_array(self::lessonTexts()));
+
+        self::assertContains('setup-001/theory.md', $names);
+        self::assertContains('web-001/examples.md', $names);
     }
 
     #[DataProvider('examples')]
