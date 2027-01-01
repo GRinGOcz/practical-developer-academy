@@ -82,6 +82,16 @@ final class Environments
         return null;
     }
 
+    /**
+     * Whether a lesson gives instructions per system but none for the chosen one.
+     *
+     * @param list<Variant> $variants
+     */
+    public function lacks(array $variants, ?string $profileId): bool
+    {
+        return $variants !== [] && $profileId !== null && $this->match($variants, $profileId) === null;
+    }
+
     /** @param list<string> $selectors */
     public function describe(array $selectors): string
     {

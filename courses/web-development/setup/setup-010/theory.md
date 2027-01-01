@@ -21,6 +21,15 @@ mariadb -u cvicny -p cvicna < schema.sql
 
 Znak `<` předá programu obsah souboru, jako bys ho napsal(a) na klávesnici.
 
+## Bez databázového serveru: SQLite
+
+Když nemáš MariaDB (na Windows a macOS zatím chybí ověřený postup její instalace), použij **SQLite**: databáze
+je jeden soubor a nic dalšího se nespouští. Potřebuješ rozšíření `pdo_sqlite` z lekce 00.04.
+
+1. Do `dilna-web` zkopíruj `sqlite.php` a `db.php` a v `db.php` použij řádek pro SQLite z jeho komentáře.
+2. V té složce spusť `php sqlite.php`. Na Windows s XAMPP `C:\xampp\php\php.exe sqlite.php`.
+3. **Záloha** je kopie souboru `data.sqlite` do složky se zálohami, **obnova** jeho zkopírování zpět.
+
 ## Start a stop
 
 Služby nemusí běžet pořád. Napiš si, jak je spustit a zastavit.

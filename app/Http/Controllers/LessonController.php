@@ -108,6 +108,7 @@ final readonly class LessonController
             'token' => $this->csrf->token(),
             'action' => "/courses/$courseId/lessons/$lessonId",
             'progress' => $progress,
+            'unsupported' => $this->environments->lacks($content->variants, $this->repository->environment()),
             'outdated' => $progress['completed_content_version'] !== null
                 && $progress['completed_content_version'] < $content->contentVersion,
         ] + $this->tabData($tab, $courseId, $lessonId, $content)

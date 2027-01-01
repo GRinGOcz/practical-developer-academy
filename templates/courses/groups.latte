@@ -12,6 +12,7 @@
             <a href="/courses/{$course['id']}/lessons/{$lesson['id']}">{$lesson['title']}</a>
             <span class="badges">
                 {include '../components/status.latte', status: $lesson['status']}
+                {if isset($unsupported[$lesson['id']])}<span class="status">Bez postupu pro váš systém</span>{/if}
                 {include '../components/progress.latte', state: $states[$lesson['id']] ?? 'not_started'}
             </span>
         </li>

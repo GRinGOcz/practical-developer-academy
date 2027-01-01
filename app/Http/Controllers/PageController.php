@@ -10,6 +10,7 @@ use Pda\Http\HttpError;
 use Pda\Http\Request;
 use Pda\Http\Response;
 use Pda\Http\View;
+use Pda\Infrastructure\SafePath;
 use Pda\Learning\Environments;
 use Pda\Learning\LessonCatalog;
 use Pda\Learning\LessonReader;
@@ -18,6 +19,7 @@ use Pda\Progress\ProgressRepository;
 use Pda\Progress\StudyRepository;
 use Pda\Testing\TestRunRepository;
 
+/** @phpstan-import-type GroupRow from LessonCatalog */
 final readonly class PageController
 {
     /** The only course so far; the dashboard and practice pages refer to it. */
@@ -156,14 +158,41 @@ final readonly class PageController
     private function groupList(string $active, string $courseId, array $stages, string $title): Response
     {
         $course = $this->requireCourse($courseId);
+        $groups = $this->catalog->groups($course['id'], $stages);
 
         return $this->view->render('courses/groups.latte', [
+            'unsupported' => $this->withoutInstructions($course['id'], $groups),
             'active' => $active,
             'course' => $course,
             'title' => $title,
-            'groups' => $this->catalog->groups($course['id'], $stages),
+            'groups' => $groups,
             'states' => $this->progress->states($course['id']),
         ]);
+    }
+
+    /**
+     * Ready lessons that give instructions per system but none for the chosen one.
+     *
+     * @param list<GroupRow> $groups
+     * @return array<string, true> by lesson ID
+     */
+    private function withoutInstructions(string $courseId, array $groups): array
+    {
+        $chosen = $this->study->environment();
+        $missing = [];
+        $root = realpath(dirname($this->courseDir) . '/' . $courseId);
+        $lessons = $chosen === null || $root === false ? [] : array_merge(...array_column($groups, 'lessons'));
+        foreach ($lessons as $lesson) {
+            $directory = $lesson['status'] === 'ready' ? SafePath::resolve($root, $lesson['content_path']) : null;
+            if (
+                $directory !== null
+                && $this->environments->lacks($this->reader->read($directory, $lesson['id'])->variants, $chosen)
+            ) {
+                $missing[$lesson['id']] = true;
+            }
+        }
+
+        return $missing;
     }
 
     /** @return array{id: string, title: string} */

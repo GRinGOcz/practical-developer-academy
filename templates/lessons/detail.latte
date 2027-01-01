@@ -5,6 +5,7 @@
 <h1>{$lesson['title']}</h1>
 <p>
     {include '../components/progress.latte', state: $progress['state']}
+    {if $unsupported}<span class="status">Bez postupu pro váš systém</span>{/if}
     {if $outdated}<span class="status">Obsah se změnil, ověřte znovu</span>{/if}
 </p>
 

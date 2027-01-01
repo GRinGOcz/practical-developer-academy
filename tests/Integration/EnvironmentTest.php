@@ -75,6 +75,18 @@ final class EnvironmentTest extends TestCase
         self::assertStringContainsString('pacman -Si', $all);
     }
 
+    public function testTheOverviewMarksLessonsWithoutInstructionsForTheSystem(): void
+    {
+        $mark = 'Bez postupu pro váš systém';
+        self::assertStringNotContainsString($mark, $this->page('/courses/web-development'));
+
+        $this->choose('windows');
+        // 00.06 and 00.07 have Linux instructions only, 00.02 has them for Windows too.
+        self::assertStringContainsString($mark, $this->page('/courses/web-development/lessons/setup-006'));
+        self::assertStringNotContainsString($mark, $this->page(self::SETUP));
+        self::assertSame(3, substr_count($this->page('/courses/web-development'), $mark));
+    }
+
     public function testUnknownSystemIsRefusedAndProgressSurvivesAChange(): void
     {
         $this->post('reading');
