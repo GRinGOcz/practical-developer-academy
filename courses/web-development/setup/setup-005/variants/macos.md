@@ -28,4 +28,16 @@ brew services restart httpd
 
 Otevři <http://127.0.0.1:8008/>.
 
+**4. Vyzkoušej si chybu**
+
+Konfigurace z Homebrew patří tobě, `sudo` nepotřebuješ. Otevři ji v editoru:
+
+```text
+nano "$(brew --prefix)/etc/httpd/httpd.conf"
+```
+
+Najdi řádek `DocumentRoot` (v `nano` hledá Ctrl+W), přepiš slovo na `DocumentRot` a soubor ulož. Uloží se klávesami Ctrl+O a Enter, editor zavře Ctrl+X.
+Potom spusť **jen kontrolu** `"$(brew --prefix)/bin/apachectl" configtest`, přečti hlášku, vrať správný název a
+zkontroluj znovu. Server mezitím nerestartuj.
+
 **Návrat:** zkopíruj zálohu zpět přes `httpd.conf` a server restartuj.

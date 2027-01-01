@@ -27,4 +27,16 @@ sudo systemctl restart httpd
 
 Otevři <http://127.0.0.1:8008/>.
 
+**4. Vyzkoušej si chybu**
+
+Soubory v `/etc` patří správci, proto editor spusť se `sudo`. Když `nano` chybí, nainstaluj ho správcem balíčků.
+
+```text
+sudo nano /etc/httpd/conf/httpd.conf
+```
+
+Najdi řádek `DocumentRoot` (v `nano` hledá Ctrl+W), přepiš slovo na `DocumentRot` a soubor ulož. Uloží se klávesami Ctrl+O a Enter, editor zavře Ctrl+X.
+Potom spusť **jen kontrolu** `sudo apachectl configtest`, přečti hlášku, vrať správný název a zkontroluj znovu. Server mezitím
+nerestartuj.
+
 **Návrat:** `sudo cp /etc/httpd/conf/httpd.conf.pred-dilnou /etc/httpd/conf/httpd.conf` a server restartuj.

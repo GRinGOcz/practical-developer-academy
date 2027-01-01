@@ -26,4 +26,16 @@ C:\xampp\apache\bin\httpd.exe -t
 
 V XAMPP Control Panelu Apache zastav a spusť. Otevři <http://127.0.0.1:8008/>.
 
+**4. Vyzkoušej si chybu**
+
+Otevři konfiguraci v Poznámkovém bloku:
+
+```text
+notepad C:\xampp\apache\conf\httpd.conf
+```
+
+Najdi řádek `DocumentRoot` (Ctrl+F), přepiš slovo na `DocumentRot` a ulož klávesami Ctrl+S. Potom spusť **jen
+kontrolu** `C:\xampp\apache\bin\httpd.exe -t`, přečti hlášku, vrať správný název, ulož a zkontroluj znovu.
+Apache mezitím nerestartuj. Když uložení skončí odmítnutím přístupu, spusť Poznámkový blok jako správce.
+
 **Návrat:** zkopíruj zálohu zpět přes `httpd.conf` a Apache restartuj.
