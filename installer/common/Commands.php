@@ -189,7 +189,9 @@ final readonly class Commands
             . 'zobrazujte jen vlastní kód.');
         $this->say('Server běží na http://127.0.0.1:8000 a ukazuje jen tento počítač. Ukončíte ho Ctrl+C.');
         $router = __DIR__ . '/serve-router.php';
-        $this->system->passThrough([PHP_BINARY, '-S', '127.0.0.1:8000', '-t', $directory, $router]);
+        // A beginner has to see the error on the page; the computer's php.ini may hide it.
+        $show = ['-d', 'display_errors=1', '-d', 'error_reporting=-1', '-d', 'log_errors=1'];
+        $this->system->passThrough([PHP_BINARY, ...$show, '-S', '127.0.0.1:8000', '-t', $directory, $router]);
     }
 
     /**

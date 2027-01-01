@@ -69,6 +69,29 @@ final class InstallerTest extends TestCase
         self::assertSame($this->tmp . '/web-001', Commands::practiceDirectory($this->tmp, 'web-001-1'));
     }
 
+    public function testPracticeServerShowsErrorsWhateverPhpIniSays(): void
+    {
+        mkdir($this->tmp . '/web-001');
+        $this->writeFile('.env', "PDA_WORKSPACE_DIR='{$this->tmp}/work'\n");
+        mkdir($this->tmp . '/work/web-development/web-001', recursive: true);
+        $system = new class ($this->tmp) extends System {
+            /** @var list<string> */
+            public array $command = [];
+
+            public function passThrough(array $command): int
+            {
+                $this->command = $command;
+
+                return 0;
+            }
+        };
+        $this->expectOutputRegex('/Server běží/');
+
+        (new Commands($system))->serve('web-001');
+
+        self::assertContains('display_errors=1', $system->command);
+    }
+
     public function testPracticeServerNeverSendsHiddenFiles(): void
     {
         $this->writeFile('site/.env', 'SECRET=1');
