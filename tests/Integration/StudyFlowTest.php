@@ -93,6 +93,27 @@ final class StudyFlowTest extends TestCase
         self::assertStringContainsString('href="/tests?page=1"', $page->body);
     }
 
+    public function testExportHoldsNoCheckThatStillSeemsToRun(): void
+    {
+        $this->post('workspace');
+        (new TestRunRepository(Database::open($this->config->databasePath)))
+            ->enqueue('web-development', 'web-001', 'web-development/web-001', 1, 1, 'php-basic', time());
+
+        putenv('PDA_STORAGE_DIR=' . $this->tmp . '/storage');
+        try {
+            $output = [];
+            $script = escapeshellarg(dirname(__DIR__, 2) . '/bin/export');
+            exec(escapeshellarg(PHP_BINARY) . " $script", $output, $exit);
+        } finally {
+            putenv('PDA_STORAGE_DIR');
+        }
+
+        self::assertSame(0, $exit);
+        $data = json_decode(implode("\n", $output), true, 16, JSON_THROW_ON_ERROR);
+        self::assertIsArray($data);
+        self::assertSame(['cancelled'], array_column($data['test_runs'], 'status'));
+    }
+
     public function testFinishingKeepsTheTickedButUnsavedItems(): void
     {
         self::assertStringContainsString('form="checklist"', $this->get('completion'));

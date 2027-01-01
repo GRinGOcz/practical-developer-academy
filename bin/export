@@ -20,6 +20,15 @@ try {
     foreach ($tables as $table) {
         $statement = $pdo->query("SELECT * FROM $table");
         $rows = $statement === false ? [] : $statement->fetchAll();
+        // A check that was waiting or running at this moment will never finish anywhere else.
+        if ($table === 'test_runs') {
+            $rows = array_map(
+                static fn (array $row): array => in_array($row['status'], ['queued', 'running'], true)
+                    ? ['status' => 'cancelled', 'summary' => 'Při exportu kontrola ještě neskončila.'] + $row
+                    : $row,
+                $rows,
+            );
+        }
         // Lease tokens are runtime secrets, not student data.
         $data[$table] = array_map(
             static fn (array $row): array => array_diff_key($row, ['lease_token' => 1, 'lease_expires_at' => 1]),
