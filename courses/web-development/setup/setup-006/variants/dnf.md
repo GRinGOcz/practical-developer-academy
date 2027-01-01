@@ -1,5 +1,9 @@
 PHP-FPM s Nginx mluví přes socket. Varování o `types_hash`, které vypíše kontrola, můžeš pominout. Nginx poběží na portu 8009, vedle Apache na 8008, a ukáže stejnou složku `/var/www/dilna`.
 
+**Rozdíl proti zadání:** na Fedoře a příbuzných používá PHP-FPM i Apache. `PHP_SAPI` proto na obou portech
+ukáže `fpm-fcgi` a po zastavení PHP-FPM přestane PHP fungovat na obou (Apache vrátí `503`). U požadavku 3 porovnej
+místo SAPI hlavičku `Server`, kterou ukáže `curl -I http://127.0.0.1:8008/` a totéž na portu 8009.
+
 **0. Máš už na počítači Nginx?**
 
 ```sh
