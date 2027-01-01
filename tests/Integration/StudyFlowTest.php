@@ -64,6 +64,15 @@ final class StudyFlowTest extends TestCase
         $runs->finish($run['id'], 'passed', '', [], time());
     }
 
+    public function testFinishingKeepsTheTickedButUnsavedItems(): void
+    {
+        self::assertStringContainsString('form="checklist"', $this->get('completion'));
+
+        $this->post('complete', ['checklist' => '1', 'items' => ['runs']]);
+
+        self::assertMatchesRegularExpression('/value="runs" checked/', $this->get('completion'));
+    }
+
     public function testChangedTestsMarkACompletedLessonAsOutdated(): void
     {
         $study = new StudyRepository(Database::open($this->config->databasePath));

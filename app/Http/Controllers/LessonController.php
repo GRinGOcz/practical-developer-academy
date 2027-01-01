@@ -151,8 +151,7 @@ final readonly class LessonController
             'test-cancel' => $this->cancelTest($courseId, $lessonId),
             'workspace' => $this->workspace($courseId, $lesson, $content, copy: false),
             'workspace-copy' => $this->workspace($courseId, $lesson, $content, copy: true),
-            'complete' => ['completion', $this->study->complete($courseId, $lessonId, $content)
-                ? 'completed' : 'incomplete'],
+            'complete' => $this->complete($courseId, $lessonId, $content, isset($post['checklist']), $list('items')),
             'skip' => $this->skip($courseId, $lessonId),
             default => throw new HttpError(404),
         };
@@ -295,6 +294,25 @@ final readonly class LessonController
         $this->study->saveChecklist($courseId, $lessonId, $content, $items);
 
         return ['completion', 'saved'];
+    }
+
+    /**
+     * @param bool $withChecklist the button was pressed in the checklist form
+     * @param array<mixed> $items
+     * @return array{string, string}
+     */
+    private function complete(
+        string $courseId,
+        string $lessonId,
+        LessonContent $content,
+        bool $withChecklist,
+        array $items,
+    ): array {
+        if ($withChecklist) {
+            $this->study->saveChecklist($courseId, $lessonId, $content, $items);
+        }
+
+        return ['completion', $this->study->complete($courseId, $lessonId, $content) ? 'completed' : 'incomplete'];
     }
 
     /** @return array{string, string} */

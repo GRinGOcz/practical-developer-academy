@@ -154,8 +154,9 @@
 {elseif $tab === 'completion'}
     <h2>Kontrolní seznam</h2>
     <p>Tyto body nelze ověřit automaticky, potvrzujete je sami.</p>
-    <form method="post" action="{$action}/checklist">
+    <form id="checklist" method="post" action="{$action}/checklist">
         <input type="hidden" name="token" value="{$token}">
+        <input type="hidden" name="checklist" value="1">
         <label n:foreach="$content->checklist as $item" class="option">
             <input type="checkbox" name="items[]" value="{$item['id']}" checked={in_array($item['id'], $checked, true)}>
             <span>{$item['label']}{if !$item['required']} (nepovinné){/if}</span>
@@ -168,10 +169,8 @@
         <li n:foreach="$requirements as $requirement">{$requirement['met'] ? '✓ Splněno:' : '✗ Chybí:'} {$requirement['label']}</li>
     </ul>
     <p n:if="$content->completion['tests']">Úspěšný běh potvrzuje soubory v okamžiku kontroly. Pozdější úpravy ani nová kopie ho neruší.</p>
-    <form method="post" action="{$action}/complete">
-        <input type="hidden" name="token" value="{$token}">
-        <p><button class="primary">Dokončit lekci</button></p>
-    </form>
+    {* Submits the checklist too, so that ticked but unsaved items are not lost. *}
+    <p><button class="primary" form="checklist" formaction="{$action}/complete">Dokončit lekci</button></p>
     <form n:if="$progress['state'] !== 'completed' && $progress['state'] !== 'skipped'" method="post" action="{$action}/skip">
         <input type="hidden" name="token" value="{$token}">
         <p><button>Tohle už umím, přeskočit</button></p>
