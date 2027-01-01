@@ -3,11 +3,11 @@ Příkazy zadej do PowerShellu. Nic neinstalují ani nemění a nepotřebují sp
 **Který systém a jaký procesor**
 
 ```powershell
-[System.Environment]::OSVersion.VersionString
+(Get-CimInstance Win32_OperatingSystem).Caption
 $env:PROCESSOR_ARCHITECTURE
 ```
 
-`AMD64` je běžný procesor Intel nebo AMD, `ARM64` je ARM.
+První příkaz vypíše název, například `Microsoft Windows 11 Pro`. `AMD64` je běžný procesor Intel nebo AMD, `ARM64` je ARM.
 
 **Je PHP nainstalované?**
 
