@@ -22,6 +22,15 @@ final class InstallerTest extends TestCase
 {
     use TemporaryDirectory;
 
+    public function testRepeatedSettingIsReadAsDockerComposeReadsIt(): void
+    {
+        file_put_contents($this->tmp . '/.env', "PDA_PORT=8080\r\nPDA_UID='1'\nPDA_PORT=9000\nPDA_UID='2'\n");
+        $settings = new Settings($this->tmp . '/.env');
+
+        self::assertSame(9000, $settings->port());
+        self::assertSame('2', $settings->value('PDA_UID'));
+    }
+
     public function testSavingPortKeepsExistingSettings(): void
     {
         $this->writeFile('.env', 'OTHER=1');

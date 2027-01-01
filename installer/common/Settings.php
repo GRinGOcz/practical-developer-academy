@@ -17,11 +17,11 @@ final readonly class Settings
 
     public function port(): ?int
     {
-        $contents = is_file($this->path) ? (string) file_get_contents($this->path) : '';
-        if (preg_match('/^PDA_PORT=(\d{1,5})\s*$/m', $contents, $matches) !== 1) {
+        $value = $this->value('PDA_PORT');
+        if ($value === null || preg_match('/^\d{1,5}\s*$/D', $value) !== 1) {
             return null;
         }
-        $port = (int) $matches[1];
+        $port = (int) $value;
         if ($port < 1024 || $port > 65535) {
             throw new RuntimeException('PDA_PORT v souboru .env musí být číslo od 1024 do 65535.');
         }
@@ -39,14 +39,17 @@ final readonly class Settings
         return $this->value($key) !== null;
     }
 
+    /** As in Docker Compose, the last line of a repeated key wins. */
     public function value(string $key): ?string
     {
         $contents = is_file($this->path) ? (string) file_get_contents($this->path) : '';
-        if (preg_match('/^' . preg_quote($key, '/') . "=(?:'([^'\r\n]*)'|([^\r\n]*))\r?$/m", $contents, $m) !== 1) {
+        $line = '/^' . preg_quote($key, '/') . "=(?:'([^'\r\n]*)'|([^\r\n]*))\r?$/m";
+        if (preg_match_all($line, $contents, $matches, PREG_SET_ORDER) < 1) {
             return null;
         }
+        $last = $matches[count($matches) - 1];
 
-        return $m[2] ?? $m[1];
+        return $last[2] ?? $last[1];
     }
 
     /** Adds a new line. Single quotes keep spaces, "#" and "$" in paths literal. */
