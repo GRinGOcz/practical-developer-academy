@@ -16,6 +16,12 @@ $today = date('j. n. Y');
 </html>
 ```
 
+Nové zápisy (podrobně je probírá modul 01):
+
+- `$today` je proměnná, pojmenované místo na hodnotu,
+- `date('j. n. Y')` je funkce, která vrátí dnešní datum ve tvaru den. měsíc. rok,
+- `<?= $today ?>` je zkratka za `<?php echo $today; ?>`, tedy „sem vypiš tuto hodnotu“.
+
 Prohlížeč dostane hotové datum. Otevři si zdrojový kód (Ctrl+U): žádné `date` v něm nenajdeš.
 
 ## Jak poznat, že PHP neběží
