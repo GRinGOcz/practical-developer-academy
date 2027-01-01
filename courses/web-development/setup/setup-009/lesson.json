@@ -76,7 +76,12 @@
         "os:windows"
       ],
       "file": "variants/windows.md",
-      "status": "planned"
+      "status": "ready",
+      "verifiedAt": "2027-01-01",
+      "verifiedOn": "Windows Server 2025 v CI s tichou instalací XAMPP; klikací kroky a Windows 11 nevyzkoušeny",
+      "sources": [
+        "https://httpd.apache.org/docs/2.4/logs.html"
+      ]
     },
     {
       "for": [
