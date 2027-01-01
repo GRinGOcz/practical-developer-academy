@@ -61,6 +61,7 @@ final class CourseLoaderTest extends TestCase
             [], [], ['workspace' => ['starterPath' => '../..', 'entrypoint' => 'course.json']], 'workspace',
         ];
         yield 'unknown runner' => [[], [], ['runner' => ['profile' => 'sh -c']], 'profile'];
+        yield 'runner not built yet' => [[], [], ['runner' => ['profile' => 'php-db']], 'profile'];
         yield 'schema version' => [[], [], ['schemaVersion' => 2], 'schemaVersion'];
     }
 

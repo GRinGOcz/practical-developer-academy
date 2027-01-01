@@ -74,7 +74,7 @@ final readonly class Runner
         ) {
             throw new RuntimeException('Neplatný úkol od aplikace.');
         }
-        if (($job['profile'] ?? null) !== 'php-basic') {
+        if (!in_array($job['profile'] ?? null, LessonReader::RUNNER_PROFILES, true)) {
             throw new RuntimeException('Tento runner umí jen profil php-basic.');
         }
 

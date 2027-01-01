@@ -19,9 +19,8 @@ use Pda\Testing\Suite;
  */
 final class LessonReader
 {
-    private const RUNNER_PROFILES = [
-        'php-basic', 'php-unit', 'php-http', 'php-db', 'static-analysis', 'browser', 'integration-mock',
-    ];
+    /** Only what the runner can really check. A new profile is added here together with its runner. */
+    public const RUNNER_PROFILES = ['php-basic'];
     private const TEXT_SECTIONS = ['theory', 'examples', 'assignment', 'summary'];
 
     /** @var list<string> */
