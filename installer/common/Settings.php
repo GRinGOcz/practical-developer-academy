@@ -62,8 +62,21 @@ final readonly class Settings
         if ($contents !== '' && !str_ends_with($contents, "\n")) {
             $contents .= "\n";
         }
+        if (!is_file($this->path)) {
+            // The token must never be readable by others, not even for a moment.
+            touch($this->path);
+            $this->restrict();
+        }
         if (file_put_contents($this->path, $contents . "$key=$value\n") === false) {
             throw new RuntimeException('Nelze zapsat soubor .env. Zkontrolujte oprávnění k adresáři aplikace.');
+        }
+    }
+
+    /** Only the owner may read the file: it holds the runner token. Windows keeps its own rights. */
+    public function restrict(): void
+    {
+        if (is_file($this->path)) {
+            @chmod($this->path, 0o600);
         }
     }
 }

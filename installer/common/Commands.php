@@ -244,6 +244,8 @@ final readonly class Commands
     /** The workspace folder on this computer and the user the container has to run as. */
     private function prepareHost(): void
     {
+        // Installations made earlier have a file everyone on the computer can read.
+        $this->settings->restrict();
         $workspace = $this->settings->value('PDA_WORKSPACE_DIR');
         $directory = $workspace ?? $this->system->rootDir . '/workspace';
         if (!is_dir($directory) && !@mkdir($directory, 0o755, true) && !is_dir($directory)) {

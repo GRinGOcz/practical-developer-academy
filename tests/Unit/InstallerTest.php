@@ -47,6 +47,16 @@ final class InstallerTest extends TestCase
         $settings->append('OTHER', "it's");
     }
 
+    public function testEnvFileIsReadableByTheOwnerOnly(): void
+    {
+        if (PHP_OS_FAMILY === 'Windows') {
+            self::markTestSkipped('Windows has no such permission bits.');
+        }
+        (new Settings($this->tmp . '/.env'))->append('PDA_RUNNER_TOKEN', 'abc');
+
+        self::assertSame(0o600, fileperms($this->tmp . '/.env') & 0o777);
+    }
+
     public function testRejectsPrivilegedPort(): void
     {
         $this->writeFile('.env', "PDA_PORT=80\n");
