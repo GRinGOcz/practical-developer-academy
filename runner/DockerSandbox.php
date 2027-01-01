@@ -16,10 +16,13 @@ final readonly class DockerSandbox implements Sandbox
     public const IMAGE = 'php@sha256:d651ca5519da2540f5c7c90488f6e6296a8a768abe6d379a6f53b73d5c413b89';
     public const MAX_OUTPUT_BYTES = 256 * 1024;
 
+    /** @param list<string> $docker the Docker client; tests put a stand-in here */
     public function __construct(
         private string $outputDir,
         private string $label,
         private float $timeoutSeconds = 20.0,
+        private array $docker = ['docker'],
+        private float $clientTimeoutSeconds = 15.0,
     ) {
     }
 
@@ -27,7 +30,7 @@ final readonly class DockerSandbox implements Sandbox
     public function command(string $name, string $sourceDir): array
     {
         return [
-            'docker', 'run', '--rm', '--name', $name, '--label', 'pda.runner=' . $this->label,
+            ...$this->docker, 'run', '--rm', '--name', $name, '--label', 'pda.runner=' . $this->label,
             '--pull', 'never', '--network', 'none', '--read-only', '--cap-drop', 'ALL',
             '--security-opt', 'no-new-privileges', '--user', '65534:65534',
             '--cpus', '1', '--memory', '256m', '--memory-swap', '256m', '--pids-limit', '64',
@@ -59,35 +62,41 @@ final readonly class DockerSandbox implements Sandbox
 
         $deadline = microtime(true) + $this->timeoutSeconds;
         $timedOut = $tooMuch = $cancelled = false;
-        while (($status = proc_get_status($process))['running']) {
-            clearstatcache();
-            $tooMuch = (int) @filesize($stdout) + (int) @filesize($stderr) > self::MAX_OUTPUT_BYTES;
-            $timedOut = microtime(true) > $deadline;
-            $cancelled = !$timedOut && !$tooMuch && $isCancelled();
-            if ($timedOut || $tooMuch || $cancelled) {
-                $this->remove($name);
-                // The client ends once its container is gone; if Docker hangs, end the client too.
-                for ($i = 0; $i < 100 && proc_get_status($process)['running']; $i++) {
-                    usleep(100_000);
+        try {
+            while (($status = proc_get_status($process))['running']) {
+                clearstatcache();
+                $tooMuch = (int) @filesize($stdout) + (int) @filesize($stderr) > self::MAX_OUTPUT_BYTES;
+                $timedOut = microtime(true) > $deadline;
+                $cancelled = !$timedOut && !$tooMuch && $isCancelled();
+                if ($timedOut || $tooMuch || $cancelled) {
+                    $this->remove($name);
+                    // The client ends once its container is gone.
+                    for ($i = 0; $i < 100 && proc_get_status($process)['running']; $i++) {
+                        usleep(100_000);
+                    }
+                    break;
                 }
-                proc_terminate($process);
-                break;
+                usleep(50_000);
             }
-            usleep(50_000);
-        }
-        proc_close($process);
-        $this->remove($name);
+            $this->remove($name);
 
-        $result = new Execution(
-            $status['exitcode'],
-            (string) file_get_contents($stdout, length: self::MAX_OUTPUT_BYTES),
-            (string) file_get_contents($stderr, length: self::MAX_OUTPUT_BYTES),
-            $timedOut,
-            $tooMuch || (int) @filesize($stdout) + (int) @filesize($stderr) > self::MAX_OUTPUT_BYTES,
-            $cancelled,
-        );
-        unlink($stdout);
-        unlink($stderr);
+            $result = new Execution(
+                $status['exitcode'],
+                (string) file_get_contents($stdout, length: self::MAX_OUTPUT_BYTES),
+                (string) file_get_contents($stderr, length: self::MAX_OUTPUT_BYTES),
+                $timedOut,
+                $tooMuch || (int) @filesize($stdout) + (int) @filesize($stderr) > self::MAX_OUTPUT_BYTES,
+                $cancelled,
+            );
+        } finally {
+            // A client stuck on a dead engine may ignore the polite signal.
+            if (proc_get_status($process)['running']) {
+                proc_terminate($process, 9);
+            }
+            proc_close($process);
+            @unlink($stdout);
+            @unlink($stderr);
+        }
 
         // 125: the Docker client could not create or start the container.
         if (!$timedOut && !$cancelled && $result->exitCode === 125 && str_contains($result->stderr, 'docker')) {
@@ -100,7 +109,8 @@ final readonly class DockerSandbox implements Sandbox
     /** Also used after a restart to remove containers an earlier runner left behind. */
     public function removeLeftovers(): void
     {
-        foreach ($this->docker(['ps', '--all', '--quiet', '--filter', 'label=pda.runner=' . $this->label]) as $id) {
+        $filter = 'label=pda.runner=' . $this->label;
+        foreach ($this->docker(['ps', '--all', '--quiet', '--filter', $filter]) ?? [] as $id) {
             $this->remove($id);
         }
     }
@@ -111,19 +121,35 @@ final readonly class DockerSandbox implements Sandbox
     }
 
     /**
+     * A command about containers, given up after a while so that a hung engine cannot stop the runner.
+     *
      * @param list<string> $arguments
-     * @return list<string> output lines; empty when the command failed
+     * @return ?list<string> output lines; null when the command failed
+     * @throws SandboxFailure when Docker did not answer in time
      */
-    private function docker(array $arguments): array
+    private function docker(array $arguments): ?array
     {
         $output = tmpfile();
         $errors = tmpfile();
         if ($output === false || $errors === false) {
-            return [];
+            return null;
         }
-        $process = @proc_open(['docker', ...$arguments], [1 => $output, 2 => $errors], $pipes);
-        if ($process === false || proc_close($process) !== 0) {
-            return [];
+        $process = @proc_open([...$this->docker, ...$arguments], [1 => $output, 2 => $errors], $pipes);
+        if ($process === false) {
+            return null;
+        }
+        $deadline = microtime(true) + $this->clientTimeoutSeconds;
+        while (($status = proc_get_status($process))['running']) {
+            if (microtime(true) > $deadline) {
+                proc_terminate($process, 9);
+                proc_close($process);
+                throw new SandboxFailure('Docker neodpovídá. Restartujte ho a kontrolu spusťte znovu.');
+            }
+            usleep(20_000);
+        }
+        proc_close($process);
+        if ($status['exitcode'] !== 0) {
+            return null;
         }
         rewind($output);
 
