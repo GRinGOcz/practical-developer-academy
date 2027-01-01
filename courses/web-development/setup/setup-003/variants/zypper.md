@@ -7,7 +7,7 @@ rpm -qa apache2 nginx
 ss -tln | grep -E ':(80|8008) '
 ```
 
-Pokud něco z toho vypíše program nebo obsazený port a server jsi nenainstaloval(a) kvůli této lekci, **tady skonči**.
+Pokud něco z toho vypíše program nebo obsazený port a server jsi nenainstaloval(a) kvůli tomuto postupu, **tady skonči**.
 Postup mu mění port i nastavení a návrat ho odinstaluje. Lekci přeskoč a pokračuj se cvičným serverem akademie.
 
 **1. Instalace**
@@ -34,7 +34,7 @@ Záloha vznikne jen napoprvé, při opakování bloku se nepřepíše.
 sudo install -d -o "$USER" /srv/www/htdocs/vizitka
 ```
 
-Zkopíruj do ní svůj `index.php` z pracovní složky, třeba `cp index.php /srv/www/htdocs/vizitka/` spuštěné v pracovní složce.
+Zkopíruj do ní svůj `index.php` z pracovní složky lekce 00.03, třeba `cp index.php /srv/www/htdocs/vizitka/` spuštěné v pracovní složce.
 
 **4. Spuštění**
 
@@ -52,4 +52,4 @@ Otevři <http://127.0.0.1:8008/vizitka/>.
 sudo systemctl stop apache2
 ```
 
-**Návrat do původního stavu:** `sudo zypper remove apache2 apache2-mod_php8 php8` odinstaluje programy. Udělej to jen s tím, co jsi nainstaloval(a) v této lekci, PHP z dřívějška z příkazu vynech. Složku `/srv/www/htdocs/vizitka` smaž, jen když v ní nic nepotřebuješ.
+**Návrat do původního stavu:** `sudo zypper remove apache2 apache2-mod_php8 php8` odinstaluje programy. Udělej to jen s tím, co jsi nainstaloval(a) v tomto postupu, PHP z dřívějška z příkazu vynech. Složku `/srv/www/htdocs/vizitka` smaž, jen když v ní nic nepotřebuješ.

@@ -1,4 +1,4 @@
-Na Fedoře a příbuzných PHP obsluhuje samostatná služba `php-fpm`, proto se spouštějí dvě. Lekce potřebuje PHP 8.4 nebo novější, ověř si to podle minulé lekce. Rocky Linux, AlmaLinux a RHEL mohou nabízet starší; potom zatím zůstaň u cvičného serveru akademie.
+Na Fedoře a příbuzných PHP obsluhuje samostatná služba `php-fpm`, proto se spouštějí dvě. Lekce potřebuje PHP 8.4 nebo novější, ověř si to podle lekce 00.02. Rocky Linux, AlmaLinux a RHEL mohou nabízet starší; potom zatím zůstaň u cvičného serveru akademie.
 
 **0. Máš už na počítači webový server?**
 
@@ -7,7 +7,7 @@ rpm -qa httpd nginx
 ss -tln | grep -E ':(80|8008) '
 ```
 
-Pokud něco z toho vypíše program nebo obsazený port a server jsi nenainstaloval(a) kvůli této lekci, **tady skonči**.
+Pokud něco z toho vypíše program nebo obsazený port a server jsi nenainstaloval(a) kvůli tomuto postupu, **tady skonči**.
 Postup mu mění port i nastavení a návrat ho odinstaluje. Lekci přeskoč a pokračuj se cvičným serverem akademie.
 
 **1. Instalace**
@@ -34,7 +34,7 @@ Záloha vznikne jen napoprvé, při opakování bloku se nepřepíše.
 sudo install -d -o "$USER" /var/www/html/vizitka
 ```
 
-Zkopíruj do ní svůj `index.php` z pracovní složky, třeba `cp index.php /var/www/html/vizitka/` spuštěné v pracovní složce.
+Zkopíruj do ní svůj `index.php` z pracovní složky lekce 00.03, třeba `cp index.php /var/www/html/vizitka/` spuštěné v pracovní složce.
 
 **4. Spuštění**
 
@@ -51,4 +51,4 @@ Otevři <http://127.0.0.1:8008/vizitka/>.
 sudo systemctl stop httpd php-fpm
 ```
 
-**Návrat do původního stavu:** `sudo dnf remove httpd php` odinstaluje programy. Udělej to jen s tím, co jsi nainstaloval(a) v této lekci, PHP z dřívějška z příkazu vynech. Složku `/var/www/html/vizitka` smaž, jen když v ní nic nepotřebuješ.
+**Návrat do původního stavu:** `sudo dnf remove httpd php` odinstaluje programy. Udělej to jen s tím, co jsi nainstaloval(a) v tomto postupu, PHP z dřívějška z příkazu vynech. Složku `/var/www/html/vizitka` smaž, jen když v ní nic nepotřebuješ.

@@ -7,7 +7,7 @@ pacman -Qq apache nginx 2>/dev/null
 ss -tln | grep -E ':(80|8008) '
 ```
 
-Pokud něco z toho vypíše program nebo obsazený port a server jsi nenainstaloval(a) kvůli této lekci, **tady skonči**.
+Pokud něco z toho vypíše program nebo obsazený port a server jsi nenainstaloval(a) kvůli tomuto postupu, **tady skonči**.
 Postup mu mění port i nastavení a návrat ho odinstaluje. Lekci přeskoč a pokračuj se cvičným serverem akademie.
 
 **1. Instalace**
@@ -37,7 +37,7 @@ Záloha vznikne jen napoprvé, při opakování bloku se nepřepíše.
 sudo install -d -o "$USER" /srv/http/vizitka
 ```
 
-Zkopíruj do ní svůj `index.php` z pracovní složky, třeba `cp index.php /srv/http/vizitka/` spuštěné v pracovní složce.
+Zkopíruj do ní svůj `index.php` z pracovní složky lekce 00.03, třeba `cp index.php /srv/http/vizitka/` spuštěné v pracovní složce.
 
 **4. Spuštění**
 
@@ -54,4 +54,4 @@ Otevři <http://127.0.0.1:8008/vizitka/>.
 sudo systemctl stop httpd
 ```
 
-**Návrat do původního stavu:** `sudo pacman -Rs apache php-apache` odinstaluje programy. Udělej to jen s tím, co jsi nainstaloval(a) v této lekci, PHP z dřívějška z příkazu vynech. Složku `/srv/http/vizitka` smaž, jen když v ní nic nepotřebuješ.
+**Návrat do původního stavu:** `sudo pacman -Rs apache php-apache` odinstaluje programy. Udělej to jen s tím, co jsi nainstaloval(a) v tomto postupu, PHP z dřívějška z příkazu vynech. Složku `/srv/http/vizitka` smaž, jen když v ní nic nepotřebuješ.

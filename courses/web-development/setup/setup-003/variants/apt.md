@@ -7,7 +7,7 @@ dpkg -l apache2 nginx 2>/dev/null | grep '^ii'
 ss -tln | grep -E ':(80|8008) '
 ```
 
-Pokud něco z toho vypíše program nebo obsazený port a server jsi nenainstaloval(a) kvůli této lekci, **tady skonči**.
+Pokud něco z toho vypíše program nebo obsazený port a server jsi nenainstaloval(a) kvůli tomuto postupu, **tady skonči**.
 Postup mu mění port i nastavení a návrat ho odinstaluje. Lekci přeskoč a pokračuj se cvičným serverem akademie.
 
 **Nabízí tvůj systém dost nové PHP?**
@@ -47,7 +47,7 @@ Záloha vznikne jen napoprvé, při opakování bloku se nepřepíše.
 sudo install -d -o "$USER" /var/www/html/vizitka
 ```
 
-Zkopíruj do ní svůj `index.php` z pracovní složky, třeba `cp index.php /var/www/html/vizitka/` spuštěné v pracovní složce.
+Zkopíruj do ní svůj `index.php` z pracovní složky lekce 00.03, třeba `cp index.php /var/www/html/vizitka/` spuštěné v pracovní složce.
 
 **4. Spuštění**
 
@@ -64,4 +64,4 @@ Otevři <http://127.0.0.1:8008/vizitka/>.
 sudo systemctl stop apache2
 ```
 
-**Návrat do původního stavu:** `sudo apt remove apache2 libapache2-mod-php` odinstaluje programy. Udělej to jen s tím, co jsi nainstaloval(a) v této lekci, PHP z dřívějška z příkazu vynech. Složku `/var/www/html/vizitka` smaž, jen když v ní nic nepotřebuješ.
+**Návrat do původního stavu:** `sudo apt remove apache2 libapache2-mod-php` odinstaluje programy. Udělej to jen s tím, co jsi nainstaloval(a) v tomto postupu, PHP z dřívějška z příkazu vynech. Složku `/var/www/html/vizitka` smaž, jen když v ní nic nepotřebuješ.

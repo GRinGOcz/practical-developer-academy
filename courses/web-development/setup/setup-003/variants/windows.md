@@ -8,7 +8,7 @@ Get-Service Apache*, W3SVC -ErrorAction SilentlyContinue
 Get-NetTCPConnection -State Listen -LocalPort 80, 8008 -ErrorAction SilentlyContinue
 ```
 
-Pokud první příkaz vypíše `True` nebo další dva něco najdou a server jsi nenainstaloval(a) kvůli této lekci, **tady skonči**.
+Pokud první příkaz vypíše `True` nebo další dva něco najdou a server jsi nenainstaloval(a) kvůli tomuto postupu, **tady skonči**.
 Postup mění port i nastavení serveru a návrat ho odinstaluje. Lekci přeskoč a pokračuj se cvičným serverem akademie.
 
 **1. Stažení a instalace**
@@ -44,7 +44,7 @@ Poslední příkaz zkontroluje konfiguraci a má odpovědět `Syntax OK`.
 New-Item -ItemType Directory -Force C:\xampp\htdocs\vizitka
 ```
 
-Zkopíruj do ní svůj `index.php` z pracovní složky.
+Zkopíruj do ní svůj `index.php` z pracovní složky lekce 00.03.
 
 **4. Spuštění**
 
@@ -55,4 +55,4 @@ firewall, veřejné sítě nepovoluj. Otevři <http://127.0.0.1:8008/vizitka/>.
 
 V Control Panelu stiskni u Apache **Stop**.
 
-**Návrat do původního stavu:** XAMPP, který jsi nainstaloval(a) v této lekci, odinstaluješ v Nastavení, v seznamu aplikací.
+**Návrat do původního stavu:** XAMPP, který jsi nainstaloval(a) v tomto postupu, odinstaluješ v Nastavení, v seznamu aplikací.

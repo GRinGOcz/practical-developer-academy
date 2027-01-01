@@ -1,5 +1,5 @@
 Na macOS použijeme **Homebrew**, správce balíčků, který není součástí systému. Pokud příkaz
-`command -v brew` z minulé lekce nic nevypsal, nainstaluj ho nejdřív: ze stránky posledního vydání
+`command -v brew` z lekce 00.02 nic nevypsal, nainstaluj ho nejdřív: ze stránky posledního vydání
 <https://github.com/Homebrew/brew/releases/latest> stáhni soubor s koncovkou `.pkg` a spusť ho poklepáním.
 Web <https://brew.sh> nabízí i příkaz, který stáhne skript a rovnou ho spustí. Lekce 00.02 před takovými
 příkazy varuje, proto používáme instalační balíček. Po instalaci otevři nové okno terminálu; když příkaz
@@ -14,7 +14,7 @@ brew list --versions httpd nginx || true
 lsof -nP -iTCP -sTCP:LISTEN | grep -E ':(80|8008|8080) ' || true
 ```
 
-Pokud něco z toho vypíše program nebo obsazený port a server jsi nenainstaloval(a) kvůli této lekci, **tady skonči**.
+Pokud něco z toho vypíše program nebo obsazený port a server jsi nenainstaloval(a) kvůli tomuto postupu, **tady skonči**.
 Postup mu mění port i nastavení a návrat ho odinstaluje. Lekci přeskoč a pokračuj se cvičným serverem akademie.
 
 **1. Instalace**
@@ -62,4 +62,4 @@ Otevři <http://127.0.0.1:8008/vizitka/>.
 brew services stop httpd
 ```
 
-**Návrat do původního stavu:** `brew uninstall httpd php`. Odinstaluj jen to, co jsi nainstaloval(a) v této lekci, PHP z dřívějška z příkazu vynech.
+**Návrat do původního stavu:** `brew uninstall httpd php`. Odinstaluj jen to, co jsi nainstaloval(a) v tomto postupu, PHP z dřívějška z příkazu vynech.

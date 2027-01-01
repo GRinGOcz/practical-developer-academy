@@ -7,7 +7,7 @@ dpkg -l 'mariadb-server*' 'mysql-server*' 2>/dev/null | grep '^ii'
 ss -tln | grep ':3306 '
 ```
 
-Pokud něco z toho vypíše program nebo obsazený port a databázi jsi nenainstaloval(a) kvůli této lekci, **tady skonči**.
+Pokud něco z toho vypíše program nebo obsazený port a databázi jsi nenainstaloval(a) kvůli tomuto postupu, **tady skonči**.
 Může ji používat jiný projekt: postup mění její nastavení a odinstalace by ho vyřadila. Lekci přeskoč.
 
 **1. Instalace**
@@ -46,4 +46,4 @@ Příkazem `exit` se vrátíš do terminálu. Aplikace se hlásí jako `cvicny`,
 sudo systemctl stop mariadb
 ```
 
-**Odinstalace:** `sudo apt remove mariadb-server php-mysql`. Udělej to jen s databází, kterou jsi nainstaloval(a) v této lekci. Data databází zůstanou v `/var/lib/mysql`.
+**Odinstalace:** `sudo apt remove mariadb-server php-mysql`. Udělej to jen s databází, kterou jsi nainstaloval(a) v tomto postupu. Data databází zůstanou v `/var/lib/mysql`.
