@@ -23,6 +23,7 @@ use Pda\Testing\TestRunRepository;
 final readonly class PageController
 {
     /** The only course so far; the dashboard and practice pages refer to it. */
+    public const RUNS_PER_PAGE = 50;
     private const MAIN_COURSE = 'web-development';
 
     public function __construct(
@@ -130,9 +131,14 @@ final readonly class PageController
         return $this->groupList('study', $course['id'], ['setup', 'study'], $course['title']);
     }
 
-    public function tests(): Response
+    public function tests(Request $request): Response
     {
-        $history = $this->runs->history(null, null, 50, time());
+        $requested = $request->query['page'] ?? null;
+        $page = is_string($requested) && ctype_digit($requested) ? max(1, min((int) $requested, 10_000)) : 1;
+        // One run more than shown tells whether an older page exists.
+        $history = $this->runs->history(null, null, self::RUNS_PER_PAGE + 1, time(), ($page - 1) * self::RUNS_PER_PAGE);
+        $older = count($history) > self::RUNS_PER_PAGE;
+        $history = array_slice($history, 0, self::RUNS_PER_PAGE);
         $lessons = [];
         foreach ($history as $run) {
             $lessons[$run['lesson_id']] ??= $this->catalog->lesson($run['course_id'], $run['lesson_id']);
@@ -142,6 +148,8 @@ final readonly class PageController
             'active' => 'tests',
             'history' => $history,
             'lessons' => $lessons,
+            'page' => $page,
+            'older' => $older,
             'runnerAlive' => $this->runs->isRunnerAlive(time()),
         ]);
     }

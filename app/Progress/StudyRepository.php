@@ -53,6 +53,12 @@ final readonly class StudyRepository
         );
     }
 
+    /** Reading an unfinished lesson makes it the one to continue with; it creates no progress. */
+    public function opened(string $courseId, string $lessonId): void
+    {
+        $this->update('last_opened_at = ?', [gmdate('c')], $courseId, $lessonId);
+    }
+
     public function markRead(string $courseId, string $lessonId, int $version): void
     {
         $this->touch($courseId, $lessonId);

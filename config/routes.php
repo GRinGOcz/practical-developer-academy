@@ -27,7 +27,7 @@ return static function (Router $router, PageController $pages, LessonController 
     $router->get('/server', fn (array $p, Request $r): Response => $pages->server($r));
     $router->get('/settings', fn (array $p, Request $r): Response => $pages->settings($r));
     $router->post('/settings', fn (array $p, Request $r): Response => $pages->saveSettings($r));
-    $router->get('/tests', fn (): Response => $pages->tests());
+    $router->get('/tests', fn (array $p, Request $r): Response => $pages->tests($r));
     $router->get('/api/v1/test-runs/{runId}', fn (array $p): Response => $lessons->runStatus($p['runId']));
     $router->get('/assignments', fn (): Response => $pages->assignments());
     $router->get('/projects', fn (): Response => $pages->projects());

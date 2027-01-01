@@ -74,6 +74,17 @@ final readonly class WorkspaceService
         return rtrim($this->displayDir, '/\\') . $separator . str_replace('/', $separator, $relative);
     }
 
+    /** A command that opens the folder in VS Code; the path is quoted so a shell takes it literally. */
+    public static function editorCommand(string $path): string
+    {
+        if (preg_match('/^[A-Za-z]:/', $path) === 1 || str_starts_with($path, '\\\\')) {
+            // Double quotes work in both cmd and PowerShell; only $ and ` are expanded by the latter.
+            return strpbrk($path, '$`') === false ? "code \"$path\"" : "code '" . str_replace("'", "''", $path) . "'";
+        }
+
+        return "code '" . str_replace("'", "'\\''", $path) . "'";
+    }
+
     private function courseDirectory(string $courseId): string
     {
         Directory::ensure($this->workspaceDir);

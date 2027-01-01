@@ -64,6 +64,35 @@ final class StudyFlowTest extends TestCase
         $runs->finish($run['id'], 'passed', '', [], time());
     }
 
+    public function testEditorCommandTakesThePathLiterally(): void
+    {
+        self::assertSame("code '/home/a/\$(rm)'", WorkspaceService::editorCommand('/home/a/$(rm)'));
+        self::assertSame("code '/home/O'\\''Neil'", WorkspaceService::editorCommand("/home/O'Neil"));
+        self::assertSame('code "C:\\Moje práce"', WorkspaceService::editorCommand('C:\\Moje práce'));
+        self::assertSame("code 'C:\\a\$b'", WorkspaceService::editorCommand('C:\\a$b'));
+    }
+
+    public function testReadingAStartedLessonMakesItTheOneToContinue(): void
+    {
+        $this->post('workspace');
+        $pdo = Database::open($this->config->databasePath);
+        $pdo->exec("UPDATE lesson_progress SET last_opened_at = '2000-01-01T00:00:00+00:00'");
+
+        $this->get('examples');
+
+        $opened = $pdo->query('SELECT last_opened_at FROM lesson_progress');
+        self::assertNotFalse($opened);
+        self::assertNotSame('2000-01-01T00:00:00+00:00', $opened->fetchColumn());
+    }
+
+    public function testTestHistoryHasPages(): void
+    {
+        $page = $this->kernel()->handle(new Request('GET', '/tests', 'localhost', ['page' => '2']));
+
+        self::assertSame(200, $page->status);
+        self::assertStringContainsString('href="/tests?page=1"', $page->body);
+    }
+
     public function testFinishingKeepsTheTickedButUnsavedItems(): void
     {
         self::assertStringContainsString('form="checklist"', $this->get('completion'));

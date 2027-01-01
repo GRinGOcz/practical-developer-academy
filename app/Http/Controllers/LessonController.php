@@ -99,6 +99,7 @@ final readonly class LessonController
             throw new HttpError(404);
         }
         $notice = $request->query['notice'] ?? null;
+        $this->repository->opened($courseId, $lessonId);
         $progress = $this->repository->progress($courseId, $lessonId);
 
         return $this->view->render('lessons/detail.latte', $params + [
@@ -208,7 +209,9 @@ final readonly class LessonController
                 $data = ['html' => new Html($rendered['html']), 'headings' => $rendered['headings']];
                 if ($tab === 'assignment' && $content->starterDir !== null) {
                     $relative = $this->workspaces->recorded($courseId, $lessonId);
-                    $data['workspacePath'] = $relative === null ? null : $this->workspaces->displayPath($relative);
+                    $path = $relative === null ? null : $this->workspaces->displayPath($relative);
+                    $data['workspacePath'] = $path;
+                    $data['editorCommand'] = $path === null ? null : WorkspaceService::editorCommand($path);
                 }
                 return $data;
             case 'hints':

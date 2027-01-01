@@ -67,7 +67,7 @@
         <p>Otevřete ji ve svém editoru. Upravujte soubor <code>{$content->entrypoint}</code>.</p>
         <pre><code class="language-plaintext">{$workspacePath}</code></pre>
         <p>Ve VS Code z terminálu:</p>
-        <pre><code class="language-sh">code "{$workspacePath}"</code></pre>
+        <pre><code class="language-sh">{$editorCommand}</code></pre>
         <form method="post" action="{$action}/workspace">
             <input type="hidden" name="token" value="{$token}">
             <p><button>Obnovit složku, pokud jsem ji smazal(a)</button></p>
