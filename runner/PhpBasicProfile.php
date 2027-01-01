@@ -20,8 +20,10 @@ use PhpToken;
 final class PhpBasicProfile
 {
     private ?Execution $page = null;
+    private float $deadline = 0.0;
 
-    public function __construct(private readonly Sandbox $sandbox)
+    /** @param float $maxSeconds for the whole check; every container also has its own limit */
+    public function __construct(private readonly Sandbox $sandbox, private readonly float $maxSeconds = 180.0)
     {
     }
 
@@ -33,6 +35,7 @@ final class PhpBasicProfile
     public function check(string $sourceDir, string $entrypoint, array $cases, Closure $isCancelled): array
     {
         $this->page = null;
+        $this->deadline = microtime(true) + $this->maxSeconds;
         // Prove the environment works before judging anything with it.
         $probe = $this->sandbox->run($sourceDir, ['-r', 'echo "ready";'], $isCancelled);
         if ($probe->cancelled) {
@@ -190,6 +193,9 @@ final class PhpBasicProfile
      */
     private function execute(string $sourceDir, array $arguments, Closure $isCancelled): Execution
     {
+        if (microtime(true) > $this->deadline) {
+            throw new Interrupted('timeout', 'Celá kontrola trvala příliš dlouho, proto byla ukončena.');
+        }
         $execution = $this->sandbox->run($sourceDir, $arguments, $isCancelled);
         if ($execution->cancelled) {
             throw new Interrupted('cancelled', 'Zrušeno.');

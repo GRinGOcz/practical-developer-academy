@@ -8,6 +8,7 @@ use Closure;
 use Pda\Http\Request;
 use Pda\Infrastructure\Database;
 use Pda\Runner\Execution;
+use Pda\Runner\PhpBasicProfile;
 use Pda\Runner\Runner;
 use Pda\Runner\Sandbox;
 use Pda\Runner\SandboxFailure;
@@ -270,6 +271,21 @@ final class RunnerTest extends TestCase
         $this->expectExceptionMessage('příliš velká');
 
         (new Snapshot())->copy($this->tmp . '/source', $this->tmp . '/copy');
+    }
+
+    public function testAWholeCheckHasATimeLimit(): void
+    {
+        $this->writeFile('source/index.php', '<?php');
+
+        $lint = ['id' => 'syntax', 'label' => 'Syntaxe', 'required' => true, 'check' => 'lint'];
+        $report = (new PhpBasicProfile(new LocalSandbox(), maxSeconds: -1.0))->check(
+            $this->tmp . '/source',
+            'index.php',
+            [$lint + ['params' => [], 'feedback' => '']],
+            static fn (): bool => false,
+        );
+
+        self::assertSame('timeout', $report['outcome']);
     }
 
     public function testInternalApiNeedsTheTokenAndRefusesBrowsers(): void

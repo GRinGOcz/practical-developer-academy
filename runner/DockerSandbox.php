@@ -111,13 +111,19 @@ final readonly class DockerSandbox implements Sandbox
     {
         $filter = 'label=pda.runner=' . $this->label;
         foreach ($this->docker(['ps', '--all', '--quiet', '--filter', $filter]) ?? [] as $id) {
-            $this->remove($id);
+            $this->remove($id, 'id');
         }
     }
 
-    private function remove(string $container): void
+    private function remove(string $container, string $by = 'name'): void
     {
-        $this->docker(['rm', '--force', $container]);
+        // A failed removal is written to the runner's log when the container really stayed.
+        if (
+            $this->docker(['rm', '--force', $container]) === null
+            && $this->docker(['ps', '--all', '--quiet', '--filter', "$by=$container"]) !== []
+        ) {
+            error_log("Testovací kontejner $container se nepodařilo odstranit, zkuste to po restartu runneru.");
+        }
     }
 
     /**
