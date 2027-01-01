@@ -11,7 +11,7 @@ sudo pacman -Syu --needed nginx php-fpm
 Celý blok zkopíruj a vlož najednou.
 
 ```sh
-sudo cp /etc/nginx/nginx.conf /etc/nginx/nginx.conf.puvodni
+test -e /etc/nginx/nginx.conf.puvodni || sudo cp /etc/nginx/nginx.conf /etc/nginx/nginx.conf.puvodni
 sudo tee /etc/nginx/nginx.conf >/dev/null <<'EOF'
 user http;
 worker_processes 1;
@@ -36,6 +36,8 @@ http {
 }
 EOF
 ```
+
+Záloha vznikne jen napoprvé, při opakování bloku se nepřepíše.
 
 **3. Kontrola a spuštění**
 

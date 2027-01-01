@@ -9,10 +9,12 @@ sudo httpd -M
 **2. Záloha, nová složka webu a změna nastavení**
 
 ```sh
-sudo cp /etc/httpd/conf/httpd.conf /etc/httpd/conf/httpd.conf.pred-dilnou
+test -e /etc/httpd/conf/httpd.conf.pred-dilnou || sudo cp /etc/httpd/conf/httpd.conf /etc/httpd/conf/httpd.conf.pred-dilnou
 sudo install -d -o "$USER" /var/www/dilna
 sudo sed -i 's#"/var/www/html"#"/var/www/dilna"#g' /etc/httpd/conf/httpd.conf
 ```
+
+Záloha vznikne jen napoprvé, při opakování bloku se nepřepíše.
 
 Zkopíruj do `/var/www/dilna` svůj `index.php` z pracovní složky této lekce.
 

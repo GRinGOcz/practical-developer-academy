@@ -10,10 +10,12 @@ Navazuje na server z Homebrew z lekce 00.03.
 
 ```sh
 conf="$(brew --prefix)/etc/httpd/httpd.conf"
-cp "$conf" "$conf.pred-dilnou"
+test -e "$conf.pred-dilnou" || cp "$conf" "$conf.pred-dilnou"
 mkdir -p "$(brew --prefix)/var/dilna"
 sed -i '' 's#/var/www"#/var/dilna"#g' "$conf"
 ```
+
+Záloha vznikne jen napoprvé, při opakování bloku se nepřepíše.
 
 Zkopíruj svůj `index.php` z pracovní složky této lekce do `$(brew --prefix)/var/dilna`.
 

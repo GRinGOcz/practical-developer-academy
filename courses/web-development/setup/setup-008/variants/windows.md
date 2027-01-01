@@ -36,12 +36,15 @@ Na konec souboru `C:\xampp\apache\conf\extra\httpd-vhosts.conf` vlož:
 **3. Nastavení PHP, vymyšlené domény a kontrola**
 
 ```powershell
-Add-Content C:\xampp\php\php.ini "`ndate.timezone=Europe/Prague`ndisplay_errors=On"
-Copy-Item C:\Windows\System32\drivers\etc\hosts C:\Windows\System32\drivers\etc\hosts.zaloha
-Add-Content C:\Windows\System32\drivers\etc\hosts "`n127.0.0.1 dilna.test kavarna.test"
+if (-not (Select-String -Quiet '^date\.timezone=Europe/Prague' C:\xampp\php\php.ini)) { Add-Content C:\xampp\php\php.ini "`ndate.timezone=Europe/Prague`ndisplay_errors=On" }
+if (-not (Test-Path C:\Windows\System32\drivers\etc\hosts.zaloha)) { Copy-Item C:\Windows\System32\drivers\etc\hosts C:\Windows\System32\drivers\etc\hosts.zaloha }
+if (-not (Select-String -Quiet 'dilna\.test' C:\Windows\System32\drivers\etc\hosts)) { Add-Content C:\Windows\System32\drivers\etc\hosts "`n127.0.0.1 dilna.test kavarna.test" }
 C:\xampp\apache\bin\httpd.exe -t
 ```
 
+Záloha vznikne jen napoprvé, při opakování bloku se nepřepíše.
+
 V XAMPP Control Panelu Apache zastav a spusť. Otevři <http://dilna.test:8008/> a <http://kavarna.test:8008/>.
 
-**Návrat:** obnov `hosts` ze zálohy a přidané bloky z obou souborů smaž.
+**Návrat:** ze souboru `hosts` smaž jen řádek `127.0.0.1 dilna.test kavarna.test` (obnova ze zálohy by zahodila i pozdější záznamy)
+a přidané bloky z `httpd-vhosts.conf` smaž.

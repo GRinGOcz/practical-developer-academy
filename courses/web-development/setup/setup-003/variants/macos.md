@@ -14,11 +14,13 @@ Uprav konfiguraci jen jednou. Nejdřív se uloží záloha. Celý blok zadej do 
 
 ```sh
 conf="$(brew --prefix)/etc/httpd/httpd.conf"
-cp "$conf" "$conf.zaloha"
+test -e "$conf.zaloha" || cp "$conf" "$conf.zaloha"
 sed -i '' 's/^Listen 8080$/Listen 127.0.0.1:8008/' "$conf"
-printf 'LoadModule php_module %s/opt/php/lib/httpd/modules/libphp.so\n<FilesMatch \\.php$>\n    SetHandler application/x-httpd-php\n</FilesMatch>\nDirectoryIndex index.php index.html\n' "$(brew --prefix)" >> "$conf"
+grep -q '^LoadModule php_module' "$conf" || printf 'LoadModule php_module %s/opt/php/lib/httpd/modules/libphp.so\n<FilesMatch \\.php$>\n    SetHandler application/x-httpd-php\n</FilesMatch>\nDirectoryIndex index.php index.html\n' "$(brew --prefix)" >> "$conf"
 "$(brew --prefix)/bin/apachectl" configtest
 ```
+
+Záloha vznikne jen napoprvé, při opakování bloku se nepřepíše.
 
 Poslední příkaz má odpovědět `Syntax OK`. Celá cesta je tu proto, že macOS má i vlastní Apache.
 

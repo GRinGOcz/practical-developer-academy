@@ -14,8 +14,8 @@ Celý blok vlož najednou.
 
 ```sh
 conf="$(brew --prefix)/etc/httpd/httpd.conf"
-cp "$conf" "$conf.pred-weby"
-cat >> "$conf" <<EOF
+test -e "$conf.pred-weby" || cp "$conf" "$conf.pred-weby"
+grep -q 'ServerName dilna.test' "$conf" || cat >> "$conf" <<EOF
 <VirtualHost *:8008>
     ServerName dilna.test
     DocumentRoot $(brew --prefix)/var/dilna-web/public
@@ -35,14 +35,18 @@ cat >> "$conf" <<EOF
 EOF
 ```
 
+Záloha vznikne jen napoprvé, při opakování bloku se nepřepíše.
+
 **3. Nastavení PHP a vymyšlené domény**
 
 ```sh
 inidir="$(php -r 'echo PHP_CONFIG_FILE_SCAN_DIR;')"
 printf 'date.timezone=Europe/Prague\ndisplay_errors=On\n' > "$inidir/99-dilna.ini"
-sudo cp /etc/hosts /etc/hosts.zaloha
-echo '127.0.0.1 dilna.test kavarna.test' | sudo tee -a /etc/hosts
+test -e /etc/hosts.zaloha || sudo cp /etc/hosts /etc/hosts.zaloha
+grep -q 'dilna\.test' /etc/hosts || echo '127.0.0.1 dilna.test kavarna.test' | sudo tee -a /etc/hosts
 ```
+
+Záloha vznikne jen napoprvé, při opakování bloku se nepřepíše.
 
 **4. Kontrola a restart**
 
@@ -53,4 +57,5 @@ brew services restart httpd
 
 Otevři <http://dilna.test:8008/> a <http://kavarna.test:8008/>.
 
-**Návrat:** obnov `httpd.conf` a `/etc/hosts` ze záloh a smaž `99-dilna.ini`.
+**Návrat:** obnov `httpd.conf` ze zálohy `httpd.conf.pred-weby` a smaž `99-dilna.ini`. Z `hosts` smaž jen přidaný řádek příkazem
+`sudo sed -i '' '/^127\.0\.0\.1 dilna\.test kavarna\.test$/d' /etc/hosts`, obnova ze zálohy by zahodila i pozdější záznamy.

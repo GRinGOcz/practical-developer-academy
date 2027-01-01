@@ -9,10 +9,12 @@ sudo start_apache2 -M
 **2. Záloha, nová složka webu a změna nastavení**
 
 ```sh
-sudo cp /etc/apache2/default-server.conf /etc/apache2/default-server.conf.pred-dilnou
+test -e /etc/apache2/default-server.conf.pred-dilnou || sudo cp /etc/apache2/default-server.conf /etc/apache2/default-server.conf.pred-dilnou
 sudo install -d -o "$USER" /srv/www/dilna
 sudo sed -i 's#/srv/www/htdocs#/srv/www/dilna#g' /etc/apache2/default-server.conf
 ```
+
+Záloha vznikne jen napoprvé, při opakování bloku se nepřepíše.
 
 Zkopíruj do `/srv/www/dilna` svůj `index.php` z pracovní složky této lekce.
 

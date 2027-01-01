@@ -9,10 +9,12 @@ sudo apache2ctl -M
 **2. Záloha, nová složka webu a změna nastavení**
 
 ```sh
-sudo cp /etc/apache2/sites-available/000-default.conf /etc/apache2/sites-available/000-default.conf.pred-dilnou
+test -e /etc/apache2/sites-available/000-default.conf.pred-dilnou || sudo cp /etc/apache2/sites-available/000-default.conf /etc/apache2/sites-available/000-default.conf.pred-dilnou
 sudo install -d -o "$USER" /var/www/dilna
 sudo sed -i 's#/var/www/html#/var/www/dilna#g' /etc/apache2/sites-available/000-default.conf
 ```
+
+Záloha vznikne jen napoprvé, při opakování bloku se nepřepíše.
 
 Zkopíruj do `/var/www/dilna` svůj `index.php` z pracovní složky této lekce.
 

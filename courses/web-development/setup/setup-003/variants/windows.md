@@ -17,11 +17,13 @@ Bez této úpravy by Apache poslouchal na všech síťových rozhraních a vidě
 Příkazy zadej do PowerShellu:
 
 ```powershell
-Copy-Item C:\xampp\apache\conf\httpd.conf C:\xampp\apache\conf\httpd.conf.zaloha
+if (-not (Test-Path C:\xampp\apache\conf\httpd.conf.zaloha)) { Copy-Item C:\xampp\apache\conf\httpd.conf C:\xampp\apache\conf\httpd.conf.zaloha }
 (Get-Content C:\xampp\apache\conf\httpd.conf) -replace '^Listen 80$', 'Listen 127.0.0.1:8008' | Set-Content C:\xampp\apache\conf\httpd.conf
 (Get-Content C:\xampp\apache\conf\extra\httpd-ssl.conf) -replace '^Listen 443$', 'Listen 127.0.0.1:8443' | Set-Content C:\xampp\apache\conf\extra\httpd-ssl.conf
 C:\xampp\apache\bin\httpd.exe -t
 ```
+
+Záloha vznikne jen napoprvé, při opakování bloku se nepřepíše.
 
 Poslední příkaz zkontroluje konfiguraci a má odpovědět `Syntax OK`.
 

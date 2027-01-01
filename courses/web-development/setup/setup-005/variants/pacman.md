@@ -9,10 +9,12 @@ sudo apachectl -M
 **2. Záloha, nová složka webu a změna nastavení**
 
 ```sh
-sudo cp /etc/httpd/conf/httpd.conf /etc/httpd/conf/httpd.conf.pred-dilnou
+test -e /etc/httpd/conf/httpd.conf.pred-dilnou || sudo cp /etc/httpd/conf/httpd.conf /etc/httpd/conf/httpd.conf.pred-dilnou
 sudo install -d -o "$USER" /srv/dilna
 sudo sed -i 's#"/srv/http"#"/srv/dilna"#g' /etc/httpd/conf/httpd.conf
 ```
+
+Záloha vznikne jen napoprvé, při opakování bloku se nepřepíše.
 
 Zkopíruj do `/srv/dilna` svůj `index.php` z pracovní složky této lekce.
 

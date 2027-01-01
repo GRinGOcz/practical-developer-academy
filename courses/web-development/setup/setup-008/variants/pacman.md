@@ -32,7 +32,7 @@ sudo tee /etc/httpd/conf/extra/weby.conf >/dev/null <<'EOF'
     </Directory>
 </VirtualHost>
 EOF
-echo 'Include conf/extra/weby.conf' | sudo tee -a /etc/httpd/conf/httpd.conf
+grep -q '^Include conf/extra/weby\.conf' /etc/httpd/conf/httpd.conf || echo 'Include conf/extra/weby.conf' | sudo tee -a /etc/httpd/conf/httpd.conf
 ```
 
 **3. Nastavení PHP pro web**
@@ -44,9 +44,11 @@ printf 'date.timezone=Europe/Prague\ndisplay_errors=On\n' | sudo tee /etc/php/co
 **4. Vymyšlené domény**
 
 ```sh
-sudo cp /etc/hosts /etc/hosts.zaloha
-echo '127.0.0.1 dilna.test kavarna.test' | sudo tee -a /etc/hosts
+test -e /etc/hosts.zaloha || sudo cp /etc/hosts /etc/hosts.zaloha
+grep -q 'dilna\.test' /etc/hosts || echo '127.0.0.1 dilna.test kavarna.test' | sudo tee -a /etc/hosts
 ```
+
+Záloha vznikne jen napoprvé, při opakování bloku se nepřepíše.
 
 **5. Kontrola a restart**
 
@@ -57,4 +59,4 @@ sudo systemctl restart httpd
 
 Otevři <http://dilna.test:8008/> a <http://kavarna.test:8008/>.
 
-**Návrat:** `sudo cp /etc/hosts.zaloha /etc/hosts`, smaž `/etc/httpd/conf/extra/weby.conf` a `/etc/php/conf.d/99-dilna.ini` a server restartuj. Z `/etc/httpd/conf/httpd.conf` odstraň řádek `Include conf/extra/weby.conf`.
+**Návrat:** přidaný řádek z `hosts` smaž příkazem `sudo sed -i '/^127\.0\.0\.1 dilna\.test kavarna\.test$/d' /etc/hosts` (obnova ze zálohy by zahodila i pozdější záznamy), smaž `/etc/httpd/conf/extra/weby.conf` a `/etc/php/conf.d/99-dilna.ini` a server restartuj. Z `/etc/httpd/conf/httpd.conf` odstraň řádek `Include conf/extra/weby.conf`.
