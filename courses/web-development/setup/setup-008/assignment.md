@@ -1,5 +1,8 @@
 ## Zakázka: dva weby na jednom serveru
 
+Soubory `index.php` a `firma.php` máš ve starteru hotové. Pro každý web zkopíruj oba a v `firma.php`
+přepiš název firmy. PHP psát nemusíš.
+
 ## Požadavky
 
 1. `http://dilna.test:8008/` a `http://kavarna.test:8008/` ukazují dvě různé stránky.

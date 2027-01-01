@@ -11,6 +11,7 @@ $firm = require __DIR__ . '/../firma.php';
 </head>
 <body>
     <h1><?= htmlspecialchars($firm['name']) ?></h1>
-    <!-- Doplň výpis prostředí (APP_ENV) a časového pásma PHP. -->
+    <p>APP_ENV: <?= htmlspecialchars((string) getenv('APP_ENV')) ?></p>
+    <p>Časové pásmo PHP: <?= htmlspecialchars((string) ini_get('date.timezone')) ?></p>
 </body>
 </html>

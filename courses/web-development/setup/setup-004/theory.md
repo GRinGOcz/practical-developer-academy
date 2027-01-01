@@ -23,6 +23,26 @@ skript v terminálu funguje a na webu ne, bývá to právě tím. Příkaz `php 
 - `PDO`: jednotný přístup k databázím,
 - `pdo_sqlite` a `pdo_mysql`: ovladače pro konkrétní databáze.
 
+## Zápis, který budeš potřebovat
+
+PHP a jeho proměnné se učí až od lekce 001. Tady stačí tři věci, ukázané na jiném rozšíření:
+
+```php
+<?php
+echo 'Verze: ', PHP_VERSION, "\n";
+
+if (extension_loaded('curl')) {
+    echo "curl: zapnuté\n";
+} else {
+    echo "curl: vypnuté\n";
+}
+```
+
+- `echo` vypíše text. Části se oddělují čárkou, `\n` uvnitř dvojitých uvozovek je konec řádku.
+- `PHP_VERSION` je **konstanta**: hodnota se jménem, píše se bez dolaru.
+- `extension_loaded('curl')` se zeptá, jestli je rozšíření zapnuté. `if` spustí první blok, když ano, a
+  `else` druhý, když ne. Samotné `echo` odpovědi „ne“ by nevypsalo nic.
+
 ## Vestavěný server
 
 `php -S 127.0.0.1:8000` spustí v aktuální složce jednoduchý server. Je pohodlný na zkoušení, ale

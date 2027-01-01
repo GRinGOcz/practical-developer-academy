@@ -37,6 +37,16 @@ například `APP_ENV=development`. V PHP je přečte `getenv('APP_ENV')`.
 
 Na vývoji chyby zobrazuj (`display_errors=On`), na ostrém serveru nikdy.
 
+## Hotová stránka k tomu
+
+PHP pro tuto lekci máš ve starteru hotové, tvůj úkol je server. V souboru `firma.php` změň jen text v
+uvozovkách. Stránka dělá toto:
+
+- `require __DIR__ . '/../firma.php'` načte soubor o složku výš a dostane z něj údaje o firmě,
+- `getenv('APP_ENV')` přečte proměnnou prostředí od serveru,
+- `ini_get('date.timezone')` přečte nastavení PHP,
+- `htmlspecialchars()` připraví text pro vypsání do HTML.
+
 ## Lokální HTTPS
 
 Šifrování na vlastním počítači vyžaduje certifikát, kterému prohlížeč důvěřuje. Pro tento kurz potřeba
