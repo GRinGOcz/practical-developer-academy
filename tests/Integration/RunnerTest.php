@@ -109,7 +109,7 @@ final class RunnerTest extends TestCase
         $run = $this->request($unescaped);
         $this->runner(new LocalSandbox())->runOnce();
         self::assertSame('failed', $this->runState($run));
-        $label = 'Adresa pochází z proměnné $companyAddress a je escapovaný';
+        $label = 'Adresa pochází z proměnné $companyAddress a je escapovaná';
         self::assertSame('fail', $this->caseStatuses($run)[$label]);
 
         $shown = $this->get('tests');

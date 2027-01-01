@@ -5,7 +5,7 @@
       "label": "Soubor nemá syntaktickou chybu",
       "required": true,
       "check": "lint",
-      "feedback": "Přečtěte si hlášku: uvádí řádek. Zkontrolujte středníky a uvozovky na něm i nad ním."
+      "feedback": "Přečti si hlášku: uvádí řádek. Zkontroluj středníky a uvozovky na něm i nad ním."
     },
     {
       "id": "clean",
@@ -21,7 +21,7 @@
       "check": "element-filled",
       "element": "company-name",
       "placeholder": "Doplň",
-      "feedback": "Prvek s id=\"company-name\" má obsahovat váš vlastní text."
+      "feedback": "Prvek s id=\"company-name\" má obsahovat tvůj vlastní text."
     },
     {
       "id": "name-variable",
@@ -34,16 +34,16 @@
     },
     {
       "id": "address-filled",
-      "label": "Adresa je vyplněný",
+      "label": "Adresa je vyplněná",
       "required": true,
       "check": "element-filled",
       "element": "company-address",
       "placeholder": "Doplň",
-      "feedback": "Prvek s id=\"company-address\" má obsahovat váš vlastní text."
+      "feedback": "Prvek s id=\"company-address\" má obsahovat tvůj vlastní text."
     },
     {
       "id": "address-variable",
-      "label": "Adresa pochází z proměnné $companyAddress a je escapovaný",
+      "label": "Adresa pochází z proměnné $companyAddress a je escapovaná",
       "required": true,
       "check": "variable-controls",
       "variable": "companyAddress",
@@ -57,7 +57,7 @@
       "check": "element-filled",
       "element": "company-description",
       "placeholder": "Doplň",
-      "feedback": "Prvek s id=\"company-description\" má obsahovat váš vlastní text."
+      "feedback": "Prvek s id=\"company-description\" má obsahovat tvůj vlastní text."
     },
     {
       "id": "description-variable",
