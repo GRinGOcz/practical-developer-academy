@@ -8,3 +8,6 @@
 4. Kontrola syntaxe hlásí, že je konfigurace v pořádku.
 5. Vyzkoušej si chybu: schválně udělej v názvu direktivy překlep, spusť **jen kontrolu**, přečti hlášku a
    chybu oprav.
+
+Po změně `DocumentRoot` přestane fungovat adresa `/vizitka/` z lekce 00.03: Apache ji hledá v nové složce.
+Soubory v původní složce zůstaly, jen je server nevydává.
