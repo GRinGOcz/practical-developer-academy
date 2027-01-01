@@ -73,7 +73,8 @@ final readonly class Migrator
         }
     }
 
-    private function backup(string $backupDir): void
+    /** A consistent copy of the whole database, kept beside it. */
+    public function backup(string $backupDir): void
     {
         Directory::ensure($backupDir);
         $target = $backupDir . '/academy-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(3)) . '.sqlite';

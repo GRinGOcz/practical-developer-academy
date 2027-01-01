@@ -61,6 +61,7 @@ Ve složce akademie. Na Windows pište `.\pda` místo `./pda`.
 | `./pda diagnostics` | zkontroluje prostředí a běžící aplikaci |
 | `./pda serve <lekce>` | cvičný server nad nejnovější pracovní složkou lekce na <http://127.0.0.1:8000>; kód běží přímo na počítači, jen pro vlastní kód |
 | `./pda export [soubor]` | uloží pokrok a historii kontrol do JSON |
+| `./pda import <soubor>` | doplní z exportu pokrok, který tu chybí |
 | `./pda uninstall` | odstraní aplikaci, **data zůstanou** |
 | `./pda uninstall --delete-data` | smaže i data, po potvrzení |
 
@@ -99,8 +100,11 @@ ho jako běžnou složku, v Gitu akademie není.
 ## Data a zálohy
 
 Pokrok je v Docker volume `pda_data`. Před migrací databáze se uvnitř volume uloží záloha do
-`backups/`. `./pda export` uloží pokrok do čitelného JSON souboru. Import zatím není a vlastní kód
-z `workspace/` v exportu není.
+`backups/`. `./pda export` uloží pokrok do čitelného JSON souboru a `./pda import <soubor>` ho
+doplní do jiné instalace. Import nic nepřepisuje: přidá chybějící lekce, nápovědy a kontroly,
+nedokončenou lekci může označit za dokončenou, a otázky a kontrolní seznam převezme jen u lekcí,
+kde tu žádné nejsou. Před zápisem zazálohuje databázi do `backups/`. Vlastní kód z `workspace/`
+v exportu není a import na pracovní složky nesahá.
 
 ## Když něco nefunguje
 

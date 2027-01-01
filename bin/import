@@ -1,0 +1,34 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use Pda\Infrastructure\Database;
+use Pda\Infrastructure\Migrator;
+use Pda\Learning\Environments;
+use Pda\Progress\ProgressImport;
+
+// Reads an export from standard input. Run inside the container by "bin/pda import".
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+try {
+    $config = require dirname(__DIR__) . '/config/app.php';
+    $json = (string) stream_get_contents(STDIN, 16 * 1024 * 1024 + 1);
+    if (strlen($json) > 16 * 1024 * 1024) {
+        throw new RuntimeException('Soubor je větší než 16 MB, to export akademie nebývá.');
+    }
+    $pdo = Database::open($config->databasePath);
+    (new Migrator($pdo, $config->rootDir . '/database/migrations'))
+        ->backup(dirname($config->databasePath) . '/backups');
+    $environments = new Environments($config->rootDir . '/courses/environments.json');
+    $result = (new ProgressImport($pdo, array_keys($environments->all())))->import($json);
+    $added = $result['added'];
+    echo "Doplněno: lekce {$added['lessons']}, pokusy o otázky {$added['quiz']}, body seznamu "
+        . "{$added['checklist']}, nápovědy {$added['hints']}, kontroly {$added['runs']}.\n";
+    if ($result['unknownLessons'] > 0) {
+        echo "Lekce, které tato verze akademie nezná, jsem přeskočil: {$result['unknownLessons']}.\n";
+    }
+} catch (Throwable $exception) {
+    fwrite(STDERR, 'Import selhal, nic se nezměnilo: ' . $exception->getMessage() . "\n");
+    exit(1);
+}

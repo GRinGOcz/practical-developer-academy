@@ -38,6 +38,32 @@ class System
     }
 
     /**
+     * Runs a command with a file as its input and returns its exit code and output.
+     *
+     * @param list<string> $command
+     * @return array{int, string}
+     */
+    public function feed(array $command, string $file): array
+    {
+        $output = tmpfile();
+        if ($output === false) {
+            return [1, ''];
+        }
+        $pipes = [0 => ['file', $file, 'r'], 1 => $output, 2 => $output];
+        $process = @proc_open($command, $pipes, $opened, $this->rootDir);
+        if ($process === false) {
+            fclose($output);
+            return [127, ''];
+        }
+        $code = proc_close($process);
+        rewind($output);
+        $text = (string) stream_get_contents($output);
+        fclose($output);
+
+        return [$code, trim($text)];
+    }
+
+    /**
      * Runs a command whose progress the user should see.
      *
      * @param list<string> $command

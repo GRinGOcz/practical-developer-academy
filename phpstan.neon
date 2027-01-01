@@ -12,5 +12,6 @@ parameters:
         - bin/diagnostics
         - bin/runner
         - bin/export
+        - bin/import
         - runner
         - installer/common

@@ -225,6 +225,25 @@ final readonly class Commands
         $this->say("Data uložena do $file. Vlastní kód v pracovní složce zálohujte zvlášť.");
     }
 
+    /** Adds the progress of an export that is missing here. Nothing of the workspace changes. */
+    public function import(?string $file): void
+    {
+        $path = $file === null ? false : realpath($file);
+        if ($path === false || !is_file($path)) {
+            throw new RuntimeException('Zadejte existující soubor z příkazu export: ./pda import <soubor>');
+        }
+        $this->requireOwnInstallation();
+        [$code, $output] = $this->system->feed(
+            ['docker', 'compose', 'exec', '-T', 'app', 'php', '/app/bin/import'],
+            $path,
+        );
+        if ($code !== 0) {
+            throw new RuntimeException($output . "\nBěží aplikace a je aktuální? (./pda update)");
+        }
+        $this->say($output);
+        $this->say('Pracovní složky jsem neměnil, vlastní kód si přeneste sami.');
+    }
+
     /** Checks run in this image with networking off; it has to be present beforehand. */
     private function pullSandboxImage(): void
     {
