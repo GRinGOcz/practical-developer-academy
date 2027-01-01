@@ -103,6 +103,10 @@ final class PhpBasicProfile
                 return $this->fail('Vlastní komentář v PHP části', 'Žádný jsem nenašel');
             case 'variable-controls':
                 return $this->variableControls($params, $source, $sourceDir, $entrypoint, $isCancelled);
+            case 'page-with':
+                return $this->pageWith($params, $source, $sourceDir, $entrypoint, $isCancelled);
+            case 'function-returns':
+                return $this->functionReturns($params, $sourceDir, $entrypoint, $isCancelled);
         }
 
         $page = $this->page ??= $this->execute($sourceDir, [$entrypoint], $isCancelled);
@@ -138,7 +142,7 @@ final class PhpBasicProfile
      * expects exactly that text in the element: proves the page is driven by the variable and
      * that the value is escaped.
      *
-     * @param array<string, string> $params
+     * @param array<string, mixed> $params
      * @param Closure(): bool $isCancelled
      * @return array{status: string, expected: string, actual: string}
      */
@@ -149,42 +153,155 @@ final class PhpBasicProfile
         string $entrypoint,
         Closure $isCancelled,
     ): array {
-        $variable = '$' . $params['variable'];
         $value = 'Zkouška <b>&amp;</b> "' . bin2hex(random_bytes(4)) . '\'';
+        $changed = $this->assign($source, $params['variable'], $value);
+        if ($changed === null) {
+            return $this->fail("\${$params['variable']} = '…';", 'Takové přiřazení textu v uvozovkách jsem nenašel');
+        }
+        $page = $this->executeVariant($sourceDir, [$entrypoint => $changed], [$entrypoint], $isCancelled);
+
+        $element = $this->parse($page->stdout)->getElementById($params['element']);
+        // Unescaped, the tags and the entity of the value would not survive as text.
+        return $element !== null && trim((string) $element->textContent) === $value
+            ? $this->pass()
+            : $this->fail($value, $element === null ? 'Prvek chybí' : $this->inner($element));
+    }
+
+    /**
+     * Runs the page with other values in its variables or other files beside it and expects
+     * the given text in the element.
+     *
+     * @param array<string, mixed> $params
+     * @param Closure(): bool $isCancelled
+     * @return array{status: string, expected: string, actual: string}
+     */
+    private function pageWith(
+        array $params,
+        string $source,
+        string $sourceDir,
+        string $entrypoint,
+        Closure $isCancelled,
+    ): array {
+        $files = $params['files'];
+        foreach ($params['set'] as $name => $value) {
+            $source = $this->assign($source, (string) $name, $value);
+            if ($source === null) {
+                return $this->fail("\$$name = …;", 'Takové přiřazení hodnoty jsem nenašel');
+            }
+        }
+        if ($params['set'] !== []) {
+            $files[$entrypoint] = $source;
+        }
+        $page = $this->executeVariant($sourceDir, $files, [$entrypoint], $isCancelled);
+
+        $element = $this->parse($page->stdout)->getElementById($params['element']);
+        $text = $element === null ? null : trim((string) $element->textContent);
+
+        return $text === $params['equals']
+            ? $this->pass()
+            : $this->fail($params['equals'], $text ?? ($this->clean($page->stderr) ?: 'Prvek chybí'));
+    }
+
+    /**
+     * Calls the student's function inside the sandbox and compares what it returns. The marker
+     * separates the answer from whatever the file itself prints.
+     *
+     * @param array<string, mixed> $params
+     * @param Closure(): bool $isCancelled
+     * @return array{status: string, expected: string, actual: string}
+     */
+    private function functionReturns(array $params, string $sourceDir, string $entrypoint, Closure $isCancelled): array
+    {
+        $function = $params['function'];
+        $marker = 'pda-' . bin2hex(random_bytes(8));
+        $code = 'ob_start(); require ' . var_export('./' . ($params['file'] ?? $entrypoint), true) . '; ob_end_clean();'
+            . 'if (!function_exists(' . var_export($function, true) . ')) { exit; }'
+            . "\$result = $function(..." . var_export($params['args'], true) . ');'
+            . 'echo ' . var_export($marker, true) . ', json_encode([$result], JSON_PRESERVE_ZERO_FRACTION'
+            . ' | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);';
+        $execution = $this->execute($sourceDir, ['-r', $code], $isCancelled);
+
+        $expected = (string) json_encode(
+            [$params['returns']],
+            JSON_PRESERVE_ZERO_FRACTION | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES,
+        );
+        $position = strrpos($execution->stdout, $marker);
+        $actual = $position === false ? null : substr($execution->stdout, $position + strlen($marker));
+        if ($execution->exitCode === 0 && $actual === $expected) {
+            return $this->pass();
+        }
+
+        return $this->fail(
+            "$function() vrátí " . substr($expected, 1, -1),
+            $actual !== null ? substr($actual, 1, -1)
+                : ($this->clean($execution->stderr) ?: "Funkci $function() jsem nenašel"),
+        );
+    }
+
+    /**
+     * The source with another literal in the first `$name = literal;`, or null when there is none.
+     */
+    private function assign(string $source, string $name, mixed $value): ?string
+    {
         $tokens = PhpToken::tokenize($source);
         $code = array_values(array_filter(
             $tokens,
             static fn (PhpToken $t): bool => !$t->is([T_WHITESPACE, T_COMMENT, T_DOC_COMMENT]),
         ));
-        $literal = null;
         foreach ($code as $i => $token) {
-            if (
-                $token->text === $variable && ($code[$i + 1]->text ?? '') === '='
-                && ($code[$i + 2] ?? null)?->is(T_CONSTANT_ENCAPSED_STRING) && ($code[$i + 3]->text ?? '') === ';'
-            ) {
-                $literal = $code[$i + 2];
-                break;
+            if ($token->text !== "\$$name" || ($code[$i + 1]->text ?? '') !== '=') {
+                continue;
             }
-        }
-        if ($literal === null) {
-            return $this->fail("$variable = '…';", 'Takové přiřazení textu v uvozovkách jsem nenašel');
+            $sign = ($code[$i + 2]->text ?? '') === '-' ? 1 : 0;
+            $literal = $code[$i + 2 + $sign] ?? null;
+            $isLiteral = $literal !== null && ($literal->is([T_CONSTANT_ENCAPSED_STRING, T_LNUMBER, T_DNUMBER])
+                || in_array(strtolower($literal->text), ['true', 'false', 'null'], true));
+            if (!$isLiteral || ($code[$i + 3 + $sign]->text ?? '') !== ';') {
+                continue;
+            }
+            if ($sign === 1) {
+                $code[$i + 2]->text = '';
+            }
+            $literal->text = var_export($value, true);
+
+            return implode('', array_column($tokens, 'text'));
         }
 
-        $literal->text = var_export($value, true);
-        // A separate copy: the snapshot stays as the student wrote it.
+        return null;
+    }
+
+    /**
+     * Runs a separate copy with some files replaced; the snapshot stays as the student wrote it.
+     *
+     * @param array<string, ?string> $files new contents by path; null removes the file
+     * @param list<string> $arguments
+     * @param Closure(): bool $isCancelled
+     */
+    private function executeVariant(string $sourceDir, array $files, array $arguments, Closure $isCancelled): Execution
+    {
         $variant = $sourceDir . '-variant';
         Files::delete($variant);
         (new Snapshot())->copy($sourceDir, $variant);
-        file_put_contents("$variant/$entrypoint", implode('', array_column($tokens, 'text')));
-        $page = $this->execute($variant, [$entrypoint], $isCancelled);
-        Files::delete($variant);
+        try {
+            foreach ($files as $path => $contents) {
+                $target = "$variant/$path";
+                if ($contents === null) {
+                    if (is_file($target)) {
+                        unlink($target);
+                    }
+                    continue;
+                }
+                if (!is_dir(dirname($target))) {
+                    mkdir(dirname($target), 0o755, true);
+                }
+                file_put_contents($target, $contents);
+                chmod($target, 0o644);
+            }
 
-        $element = $this->parse($page->stdout)->getElementById($params['element']);
-        $text = $element === null ? '' : trim((string) $element->textContent);
-
-        return $element !== null && $text === $value && $element->childElementCount === 0
-            ? $this->pass()
-            : $this->fail($value, $element === null ? 'Prvek chybí' : $this->inner($element));
+            return $this->execute($variant, $arguments, $isCancelled);
+        } finally {
+            Files::delete($variant);
+        }
     }
 
     /**
