@@ -10,10 +10,20 @@ ss -tln | grep -E ':(80|8008) '
 Pokud něco z toho vypíše program nebo obsazený port a server jsi nenainstaloval(a) kvůli této lekci, **tady skonči**.
 Postup mu mění port i nastavení a návrat ho odinstaluje. Lekci přeskoč a pokračuj se cvičným serverem akademie.
 
-**1. Instalace**
+**Nabízí tvůj systém dost nové PHP?**
 
 ```sh
 sudo apt update
+apt-cache policy php
+```
+
+Na řádku `Candidate` (v češtině `Kandidát`) je verze, která by se nainstalovala, například `2:8.4+96`. Když za
+dvojtečkou není aspoň **8.4**, **nic neinstaluj**: Ubuntu 24.04 a distribuce z něj odvozené nabízejí starší PHP.
+Lekci přeskoč a pokračuj se cvičným serverem akademie.
+
+**1. Instalace**
+
+```sh
 sudo apt install apache2 libapache2-mod-php
 ```
 
