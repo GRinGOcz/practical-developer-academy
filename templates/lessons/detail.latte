@@ -39,7 +39,7 @@
         {foreach $variants as $variant}
             <h3>{$variant['label']}</h3>
             <div class="lesson-content">{$variant['html']}</div>
-            <p class="context">Ověřeno {$variant['verifiedAt']}: {$variant['verifiedOn']}. Zdroje:
+            <p class="context">Ověřeno {$variant['verifiedAt']}: {$variant['verifiedOn']}. Na jiné verzi nebo odvozeném systému se postup může lišit. Zdroje:
                 {foreach $variant['sources'] as $url}<a href={$url} rel="noreferrer">{$url}</a>{sep}, {/sep}{/foreach}</p>
         {/foreach}
         <p>
