@@ -21,9 +21,12 @@ sudo dnf install httpd php
 Bez této úpravy by Apache poslouchal na všech síťových rozhraních a viděli by ho i ostatní v síti.
 
 ```sh
+test -e /etc/httpd/conf/httpd.conf.zaloha || sudo cp /etc/httpd/conf/httpd.conf /etc/httpd/conf/httpd.conf.zaloha
 sudo sed -i 's/^Listen 80$/Listen 127.0.0.1:8008/' /etc/httpd/conf/httpd.conf
 sudo apachectl configtest
 ```
+
+Záloha vznikne jen napoprvé, při opakování bloku se nepřepíše.
 
 **3. Složka webu, do které smíš zapisovat**
 

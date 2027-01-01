@@ -14,6 +14,7 @@ o úroveň výš, do `/srv/dilna-web`. Pro kavárnu vytvoř vlastní dvojici.
 Celý blok zkopíruj a vlož najednou.
 
 ```sh
+test -e /etc/httpd/conf/httpd.conf.pred-weby || sudo cp /etc/httpd/conf/httpd.conf /etc/httpd/conf/httpd.conf.pred-weby
 sudo tee /etc/httpd/conf/extra/weby.conf >/dev/null <<'EOF'
 <VirtualHost *:8008>
     ServerName dilna.test

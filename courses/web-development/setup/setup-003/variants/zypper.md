@@ -21,9 +21,12 @@ sudo zypper install apache2 apache2-mod_php8 php8
 Bez této úpravy by Apache poslouchal na všech síťových rozhraních a viděli by ho i ostatní v síti.
 
 ```sh
+test -e /etc/apache2/listen.conf.zaloha || sudo cp /etc/apache2/listen.conf /etc/apache2/listen.conf.zaloha
 sudo a2enmod php8
 sudo sed -i 's/^Listen 80$/Listen 127.0.0.1:8008/' /etc/apache2/listen.conf
 ```
+
+Záloha vznikne jen napoprvé, při opakování bloku se nepřepíše.
 
 **3. Složka webu, do které smíš zapisovat**
 

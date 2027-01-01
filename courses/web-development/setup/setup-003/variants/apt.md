@@ -22,10 +22,14 @@ sudo apt install apache2 libapache2-mod-php
 Bez této úpravy by Apache poslouchal na všech síťových rozhraních a viděli by ho i ostatní v síti.
 
 ```sh
+test -e /etc/apache2/ports.conf.zaloha || sudo cp /etc/apache2/ports.conf /etc/apache2/ports.conf.zaloha
+test -e /etc/apache2/sites-available/000-default.conf.zaloha || sudo cp /etc/apache2/sites-available/000-default.conf /etc/apache2/sites-available/000-default.conf.zaloha
 sudo sed -i 's/^Listen 80$/Listen 127.0.0.1:8008/' /etc/apache2/ports.conf
 sudo sed -i 's/<VirtualHost \*:80>/<VirtualHost *:8008>/' /etc/apache2/sites-available/000-default.conf
 sudo apache2ctl configtest
 ```
+
+Záloha vznikne jen napoprvé, při opakování bloku se nepřepíše.
 
 **3. Složka webu, do které smíš zapisovat**
 
