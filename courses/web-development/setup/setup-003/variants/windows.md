@@ -1,5 +1,16 @@
 Na Windows použijeme **XAMPP**: jeden instalátor s Apache i PHP.
 
+**0. Máš už na počítači webový server?**
+
+```powershell
+Test-Path C:\xampp
+Get-Service Apache*, W3SVC -ErrorAction SilentlyContinue
+Get-NetTCPConnection -State Listen -LocalPort 80, 8008 -ErrorAction SilentlyContinue
+```
+
+Pokud první příkaz vypíše `True` nebo další dva něco najdou a server jsi nenainstaloval(a) kvůli této lekci, **tady skonči**.
+Postup mění port i nastavení serveru a návrat ho odinstaluje. Lekci přeskoč a pokračuj se cvičným serverem akademie.
+
 **1. Stažení a instalace**
 
 Stáhni XAMPP s **PHP 8.4 nebo novějším** z oficiální stránky <https://www.apachefriends.org/download.html>.
@@ -44,4 +55,4 @@ firewall, veřejné sítě nepovoluj. Otevři <http://127.0.0.1:8008/vizitka/>.
 
 V Control Panelu stiskni u Apache **Stop**.
 
-**Návrat do původního stavu:** XAMPP odinstaluješ v Nastavení, v seznamu aplikací.
+**Návrat do původního stavu:** XAMPP, který jsi nainstaloval(a) v této lekci, odinstaluješ v Nastavení, v seznamu aplikací.

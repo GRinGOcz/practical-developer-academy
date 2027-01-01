@@ -1,5 +1,15 @@
 Na Archu a příbuzných se musí datová složka jednou připravit a rozšíření PHP zapnout.
 
+**0. Máš už na počítači databázi?**
+
+```sh
+pacman -Qq mariadb mysql 2>/dev/null
+ss -tln | grep ':3306 '
+```
+
+Pokud něco z toho vypíše program nebo obsazený port a databázi jsi nenainstaloval(a) kvůli této lekci, **tady skonči**.
+Může ji používat jiný projekt: postup mění její nastavení a odinstalace by ho vyřadila. Lekci přeskoč.
+
 **1. Instalace**
 
 ```sh
@@ -39,4 +49,4 @@ Příkazem `exit` se vrátíš do terminálu. Aplikace se hlásí jako `cvicny`,
 sudo systemctl stop mariadb
 ```
 
-**Odinstalace:** `sudo pacman -Rs mariadb`. Data databází zůstanou v `/var/lib/mysql`.
+**Odinstalace:** `sudo pacman -Rs mariadb`. Udělej to jen s databází, kterou jsi nainstaloval(a) v této lekci. Data databází zůstanou v `/var/lib/mysql`.

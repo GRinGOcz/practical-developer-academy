@@ -1,5 +1,15 @@
 Volba `-Syu` nejdřív aktualizuje celý systém. Na Archu a příbuzných se balíčky bez aktualizace neinstalují. Úpravy konfigurace proveď jen jednou, proto si nejdřív děláme zálohu.
 
+**0. Máš už na počítači webový server?**
+
+```sh
+pacman -Qq apache nginx 2>/dev/null
+ss -tln | grep -E ':(80|8008) '
+```
+
+Pokud něco z toho vypíše program nebo obsazený port a server jsi nenainstaloval(a) kvůli této lekci, **tady skonči**.
+Postup mu mění port i nastavení a návrat ho odinstaluje. Lekci přeskoč a pokračuj se cvičným serverem akademie.
+
 **1. Instalace**
 
 ```sh
@@ -44,4 +54,4 @@ Otevři <http://127.0.0.1:8008/vizitka/>.
 sudo systemctl stop httpd
 ```
 
-**Návrat do původního stavu:** `sudo pacman -Rs apache php-apache` odinstaluje programy. Složku `/srv/http/vizitka` smaž, jen když v ní nic nepotřebuješ.
+**Návrat do původního stavu:** `sudo pacman -Rs apache php-apache` odinstaluje programy. Udělej to jen s tím, co jsi nainstaloval(a) v této lekci, PHP z dřívějška z příkazu vynech. Složku `/srv/http/vizitka` smaž, jen když v ní nic nepotřebuješ.

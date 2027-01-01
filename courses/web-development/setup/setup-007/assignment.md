@@ -1,5 +1,7 @@
 ## Zakázka: databáze pro zkušební web
 
+Když už na počítači databázi používáš pro jiný projekt, na tomto počítači lekci nedělej.
+
 ## Požadavky
 
 1. MariaDB běží a přijímá spojení jen z tvého počítače.

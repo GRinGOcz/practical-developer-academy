@@ -1,5 +1,15 @@
 Apache po instalaci na Debianu a Ubuntu hned běží a spouští se po startu počítače. Když to nechceš, použij `sudo systemctl disable apache2`. Hned po instalaci proto udělej krok 2 a server restartuj.
 
+**0. Máš už na počítači webový server?**
+
+```sh
+dpkg -l apache2 nginx 2>/dev/null | grep '^ii'
+ss -tln | grep -E ':(80|8008) '
+```
+
+Pokud něco z toho vypíše program nebo obsazený port a server jsi nenainstaloval(a) kvůli této lekci, **tady skonči**.
+Postup mu mění port i nastavení a návrat ho odinstaluje. Lekci přeskoč a pokračuj se cvičným serverem akademie.
+
 **1. Instalace**
 
 ```sh
@@ -40,4 +50,4 @@ Otevři <http://127.0.0.1:8008/vizitka/>.
 sudo systemctl stop apache2
 ```
 
-**Návrat do původního stavu:** `sudo apt remove apache2 libapache2-mod-php` odinstaluje programy. Složku `/var/www/html/vizitka` smaž, jen když v ní nic nepotřebuješ.
+**Návrat do původního stavu:** `sudo apt remove apache2 libapache2-mod-php` odinstaluje programy. Udělej to jen s tím, co jsi nainstaloval(a) v této lekci, PHP z dřívějška z příkazu vynech. Složku `/var/www/html/vizitka` smaž, jen když v ní nic nepotřebuješ.

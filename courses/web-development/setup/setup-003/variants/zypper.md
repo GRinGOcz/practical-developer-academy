@@ -1,5 +1,15 @@
 Příkaz `a2enmod` zapíná modul Apache, tady modul, který vykonává PHP.
 
+**0. Máš už na počítači webový server?**
+
+```sh
+rpm -qa apache2 nginx
+ss -tln | grep -E ':(80|8008) '
+```
+
+Pokud něco z toho vypíše program nebo obsazený port a server jsi nenainstaloval(a) kvůli této lekci, **tady skonči**.
+Postup mu mění port i nastavení a návrat ho odinstaluje. Lekci přeskoč a pokračuj se cvičným serverem akademie.
+
 **1. Instalace**
 
 ```sh
@@ -39,4 +49,4 @@ Otevři <http://127.0.0.1:8008/vizitka/>.
 sudo systemctl stop apache2
 ```
 
-**Návrat do původního stavu:** `sudo zypper remove apache2 apache2-mod_php8 php8` odinstaluje programy. Složku `/srv/www/htdocs/vizitka` smaž, jen když v ní nic nepotřebuješ.
+**Návrat do původního stavu:** `sudo zypper remove apache2 apache2-mod_php8 php8` odinstaluje programy. Udělej to jen s tím, co jsi nainstaloval(a) v této lekci, PHP z dřívějška z příkazu vynech. Složku `/srv/www/htdocs/vizitka` smaž, jen když v ní nic nepotřebuješ.

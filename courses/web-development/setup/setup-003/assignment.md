@@ -12,6 +12,6 @@ Firma chce vizitku vyzkoušet na serveru, který se chová jako ten skutečný. 
 
 ## Když to na tvém počítači nejde
 
-Instalace mění systém. Pro Mac s procesorem Intel postup chybí: Homebrew pro něj nenabízí hotové PHP a
+Instalace mění systém. Když už na počítači webový server používáš, na tomto počítači lekci nedělej. Pro Mac s procesorem Intel postup chybí: Homebrew pro něj nenabízí hotové PHP a
 XAMPP pro macOS je jen pro Apple Silicon. Pokud k tomu nemáš oprávnění, tvoje distribuce nemá dost nové PHP nebo pro ni
 postup chybí, nic nevynucuj: lekci přeskoč a pokračuj se cvičným serverem akademie.
