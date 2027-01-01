@@ -19,5 +19,5 @@
     "requireChecklist": true,
     "requireTests": true
   },
-  "runner": { "profile": "php-basic", "cases": "tests/cases.json", "testSuiteVersion": 1 }
+  "runner": { "profile": "php-basic", "cases": "tests/cases.json", "testSuiteVersion": 2 }
 }

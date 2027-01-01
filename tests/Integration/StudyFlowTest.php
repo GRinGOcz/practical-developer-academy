@@ -56,7 +56,7 @@ final class StudyFlowTest extends TestCase
     private function recordPassedRun(): void
     {
         $runs = new TestRunRepository(Database::open($this->config->databasePath));
-        $runs->enqueue('web-development', 'web-001', 'web-development/web-001', 2, 1, 'php-basic', time());
+        $runs->enqueue('web-development', 'web-001', 'web-development/web-001', 2, 2, 'php-basic', time());
         $run = $runs->claim(time());
         self::assertNotNull($run);
         $runs->finish($run['id'], 'passed', '', [], time());

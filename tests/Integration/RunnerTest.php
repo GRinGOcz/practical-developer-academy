@@ -118,6 +118,28 @@ final class RunnerTest extends TestCase
         self::assertDoesNotMatchRegularExpression('#<code></code>#', $shown);
     }
 
+    /** @return iterable<string, array{string, string, string}> */
+    public static function titles(): iterable
+    {
+        $title = '<title><?= htmlspecialchars($companyName) ?></title>';
+        yield 'typed in' => [$title, '<title>Alfa &amp; Beta</title>', 'fail'];
+        yield 'not escaped' => [$title, '<title><?= $companyName ?></title>', 'fail'];
+        yield 'heading in strong' => [
+            '<h1 id="company-name"><?= htmlspecialchars($companyName) ?></h1>',
+            '<h1 id="company-name"><strong><?= htmlspecialchars($companyName) ?></strong></h1>',
+            'pass',
+        ];
+    }
+
+    #[DataProvider('titles')]
+    public function testTitleAndHeadingFollowTheVariable(string $search, string $replacement, string $expected): void
+    {
+        $run = $this->request(str_replace($search, $replacement, PassingPage::CODE));
+        $this->runner(new LocalSandbox())->runOnce();
+
+        self::assertSame($expected === 'pass' ? 'passed' : 'failed', $this->runState($run));
+    }
+
     public function testSyntaxErrorSkipsTheRest(): void
     {
         $run = $this->request('<?php $a = ');

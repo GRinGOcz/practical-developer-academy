@@ -23,6 +23,7 @@ final class Suite
         'element-contains' => ['element', 'text'],
         'title-equals' => ['element'],
         'variable-controls' => ['variable', 'element'],
+        'title-controls' => ['variable'],
         'has-comment' => ['placeholder'],
         'page-with' => ['element', 'equals'],
         'function-returns' => ['function'],

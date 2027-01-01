@@ -102,6 +102,7 @@ final class PhpBasicProfile
 
                 return $this->fail('Vlastní komentář v PHP části', 'Žádný jsem nenašel');
             case 'variable-controls':
+            case 'title-controls':
                 return $this->variableControls($params, $source, $sourceDir, $entrypoint, $isCancelled);
             case 'page-with':
                 return $this->pageWith($params, $source, $sourceDir, $entrypoint, $isCancelled);
@@ -160,11 +161,17 @@ final class PhpBasicProfile
         }
         $page = $this->executeVariant($sourceDir, [$entrypoint => $changed], [$entrypoint], $isCancelled);
 
-        $element = $this->parse($page->stdout)->getElementById($params['element']);
+        // Without an element the value belongs into the title of the page.
+        $document = $this->parse($page->stdout);
+        $element = isset($params['element']) ? $document->getElementById($params['element']) : null;
+        $text = isset($params['element']) ? trim((string) $element?->textContent) : trim($document->title);
+
         // Unescaped, the tags and the entity of the value would not survive as text.
-        return $element !== null && trim((string) $element->textContent) === $value
-            ? $this->pass()
-            : $this->fail($value, $element === null ? 'Prvek chybí' : $this->inner($element));
+        if ($text === $value) {
+            return $this->pass();
+        }
+
+        return $this->fail($value, $element === null ? ($text ?: 'Prvek chybí') : $this->inner($element));
     }
 
     /**

@@ -86,6 +86,14 @@
       "feedback": "Vypiš stejnou proměnnou i mezi <title> a </title>."
     },
     {
+      "id": "title-variable",
+      "label": "Titulek pochází z proměnné $companyName a je escapovaný",
+      "required": true,
+      "check": "title-controls",
+      "variable": "companyName",
+      "feedback": "Mezi <title> a </title> vypiš $companyName přes htmlspecialchars(), ne ručně napsaný text."
+    },
+    {
       "id": "comment",
       "label": "PHP část má vlastní komentář",
       "required": true,
