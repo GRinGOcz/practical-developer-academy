@@ -18,6 +18,7 @@ use Pda\Tests\Support\KernelApi;
 use Pda\Tests\Support\LocalSandbox;
 use Pda\Tests\Support\PassingPage;
 use Pda\Tests\Support\StubSandbox;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /** The queue, the runner and the judging of the pilot lesson, end to end without Docker. */
@@ -239,6 +240,36 @@ final class RunnerTest extends TestCase
         self::assertFileExists($this->tmp . '/runs/copy/..\\..\\escaped.txt');
         self::assertFileExists($this->tmp . '/runs/copy/images\\logo.png');
         self::assertFileDoesNotExist($this->tmp . '/escaped.txt');
+    }
+
+    /** @return iterable<string, array{Closure(string): void}> */
+    public static function oversizedWorkspaces(): iterable
+    {
+        yield 'too many bytes in two files' => [static function (string $dir): void {
+            $half = str_repeat('x', intdiv(Snapshot::MAX_BYTES, 2) + 1);
+            file_put_contents("$dir/a", $half);
+            file_put_contents("$dir/b", $half);
+        }];
+        yield 'too many empty folders' => [static function (string $dir): void {
+            for ($i = 0; $i <= Snapshot::MAX_FILES; $i++) {
+                mkdir("$dir/$i");
+            }
+        }];
+        yield 'too deep' => [static function (string $dir): void {
+            mkdir($dir . str_repeat('/d', Snapshot::MAX_DEPTH + 1), recursive: true);
+        }];
+    }
+
+    /** @param Closure(string): void $fill */
+    #[DataProvider('oversizedWorkspaces')]
+    public function testSnapshotRefusesAnOversizedWorkspace(Closure $fill): void
+    {
+        mkdir($this->tmp . '/source');
+        $fill($this->tmp . '/source');
+
+        $this->expectExceptionMessage('příliš velká');
+
+        (new Snapshot())->copy($this->tmp . '/source', $this->tmp . '/copy');
     }
 
     public function testInternalApiNeedsTheTokenAndRefusesBrowsers(): void

@@ -19,6 +19,10 @@ final class Snapshot
 {
     public const MAX_FILES = 2000;
     public const MAX_BYTES = 32 * 1024 * 1024;
+    public const MAX_DEPTH = 20;
+
+    private const TOO_LARGE = 'Pracovní složka je příliš velká '
+        . '(nejvýše 2000 souborů a složek, 20 úrovní a 32 MB).';
 
     /**
      * @param string $source a folder the caller has already confined to an allowed root
@@ -37,10 +41,14 @@ final class Snapshot
         );
 
         $hashes = [];
-        $files = 0;
+        $entries = 0;
         $bytes = 0;
+        $tree = new RecursiveIteratorIterator($filter, RecursiveIteratorIterator::SELF_FIRST);
         /** @var SplFileInfo $file */
-        foreach (new RecursiveIteratorIterator($filter, RecursiveIteratorIterator::SELF_FIRST) as $file) {
+        foreach ($tree as $file) {
+            if (++$entries > self::MAX_FILES || $tree->getDepth() >= self::MAX_DEPTH) {
+                throw new RuntimeException(self::TOO_LARGE);
+            }
             $path = $file->getPathname();
             $relative = substr($path, strlen($source) + 1);
             // On Linux and macOS a backslash is an ordinary character of a file name; turning
@@ -65,11 +73,17 @@ final class Snapshot
             if (!$file->isFile()) {
                 throw new RuntimeException("Pracovní složka obsahuje zvláštní soubor: $relative");
             }
-            if (++$files > self::MAX_FILES || ($bytes += $file->getSize()) > self::MAX_BYTES) {
-                throw new RuntimeException('Pracovní složka je příliš velká (nejvýše 2000 souborů a 32 MB).');
+            // Read one byte more than the budget has left and count what was really read:
+            // the file may grow after its size was looked up.
+            $contents = file_get_contents($path, length: max(0, self::MAX_BYTES - $bytes) + 1);
+            if ($contents !== false && ($bytes += strlen($contents)) > self::MAX_BYTES) {
+                throw new RuntimeException(self::TOO_LARGE);
             }
-            // Read at most the size just accounted for: the file may still be growing.
-            $contents = file_get_contents($path, length: self::MAX_BYTES);
+            // The file must not have been swapped for a link while it was being read.
+            clearstatcache(true, $path);
+            if (is_link($path) || realpath($path) !== $path) {
+                throw new RuntimeException("Pracovní složka se během kontroly změnila: $relative");
+            }
             if ($contents === false || file_put_contents("$destination/$relative", $contents) === false) {
                 throw new RuntimeException("Soubor nelze zkopírovat: $relative");
             }
